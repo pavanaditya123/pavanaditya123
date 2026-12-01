@@ -1,29 +1,99 @@
 #!/usr/bin/env python3
-"""Generates every visual on the profile as hand-built animated SVGs.
+"""PAVAN.OS: builds the whole GitHub profile as a retro desktop.
 
-No third-party widgets: all art lives in this repo. The stats panel pulls
-live data from the GitHub GraphQL API (set GITHUB_TOKEN). Stdlib only.
+Every image is a hand-made SVG written by this script, and README.md is
+generated too. Edit the CONFIG section, push, and the daily Action rebuilds.
+Stats come live from the GitHub GraphQL API (needs GITHUB_TOKEN). Stdlib only.
+
+Design rule: each element's resting CSS state is its FINAL state, and
+animations only run *from* a start state. Renderers that ignore CSS
+animation still show a complete page.
 """
+import base64
 import json
+import math
 import os
 import urllib.request
-from datetime import date, timedelta
+from datetime import date
 from xml.sax.saxutils import escape
 
+# =============================================================== CONFIG
 USER = os.environ.get("PROFILE_USER", "pavanaditya123")
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+NAME = "PAVAN ADITYA"
+ROLE = "AI Engineer + Backend Engineer"
+TAGLINE = "I build AI systems that survive production"
 
-BG = "#07070d"
-PANEL = "#0c0c18"
-LINE = "#1c1c33"
-CYAN = "#00f7ff"
-MAGENTA = "#ff2bd6"
-VIOLET = "#8b5cf6"
-GREEN = "#39d353"
-TEXT = "#e8e8f2"
-MUTED = "#8a8aa8"
-MONO = "'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace"
-SANS = "'Inter','Segoe UI',Helvetica,Arial,sans-serif"
+# Contact buttons. Add entries like ("LINKEDIN", "https://linkedin.com/in/you").
+LINKS = [
+    ("GITHUB", f"https://github.com/{USER}"),
+]
+
+PROJECTS = [
+    # repo, window file name, title, colour key, description, tags, icon
+    ("healthcare-rag-assistant", "medquad_rag.exe", "Healthcare RAG", "teal",
+     "RAG over NIH MedQuAD: hybrid retrieval, safety routing, cited answers, and evals that run in CI.",
+     ["PYTHON", "RAG", "EVALS"], "cross"),
+    ("edgeproxy", "edgeproxy.exe", "EdgeProxy", "blue",
+     "Production-style Layer-7 load balancer in Go: health checks, retries, consistent hashing, Prometheus metrics.",
+     ["GO", "L7", "METRICS"], "net"),
+    ("Interview_platform", "interviewhub.exe", "InterviewHub", "pink",
+     "Real-time coding interviews: HD video, live code sync, in-browser judge, AI interview reports and mock interviews.",
+     ["JS", "REALTIME", "AI"], "chat"),
+    ("aiops-incident-triage", "triage.exe", "AIOps Triage", "orange",
+     "Turns Prometheus alert storms into real incidents. In a live outage drill: 11 alerts in, 2 incidents out.",
+     ["PYTHON", "AIOPS", "LLM"], "alarm"),
+    ("Operational-Risk-Insights-AI", "risk_insights.exe", "Risk Insights", "green",
+     "Keyword extraction and semantic chunking over 10,000+ pipelines, used in a production system.",
+     ["PYTHON", "NLP", "PROD"], "chart"),
+    ("LeetcodeBackend", "leetcode_api.exe", "LeetcodeBackend", "yellow",
+     "Scalable backend for a coding-practice platform, built in TypeScript.",
+     ["TS", "NODE", "API"], "code"),
+]
+
+STACK = [
+    ("LANGUAGES", "teal", "python  typescript  javascript  go  sql"),
+    ("BACKEND", "blue", "node  express  mongodb  postgres  redis"),
+    ("AI / ML", "pink", "rag  llm-agents  embeddings  pytorch  sklearn"),
+    ("INFRA", "green", "docker  linux  prometheus  gh-actions  ci-evals"),
+]
+
+# =============================================================== DESIGN
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "assets")
+README = os.path.join(HERE, "..", "README.md")
+
+DESK, DESK_DOT = "#1d1b4b", "#2f2c72"
+CREAM, CREAM_D = "#f4ecd8", "#d9cfb6"
+INK = "#111111"
+SCREEN, PHOS = "#0b0f0c", "#39ff88"
+COL = {
+    "teal": "#00b3b3", "pink": "#ff4f9a", "yellow": "#ffc93c",
+    "blue": "#4a82ff", "green": "#2bd47d", "orange": "#ff8a3d",
+}
+VT_W, PS_W = 0.4, 1.0  # glyph advance as a fraction of font size
+
+_FONTS = None
+
+
+def fonts():
+    global _FONTS
+    if _FONTS is None:
+        parts = []
+        for name, file in (("PS", "PressStart2P.woff2"), ("VT", "VT323.woff2")):
+            with open(os.path.join(HERE, "fonts", file), "rb") as f:
+                b64 = base64.b64encode(f.read()).decode()
+            parts.append(f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{b64}) format('woff2');}}")
+        _FONTS = "".join(parts)
+    return _FONTS
+
+
+def svg(w, h, inner, style=""):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none">\n'
+        f"<style>{fonts()}\n.ps{{font-family:'PS',monospace;}}.vt{{font-family:'VT',monospace;}}\n"
+        f".blink{{animation:blink 1s steps(1) infinite;}}@keyframes blink{{50%{{opacity:0}}}}\n"
+        f"{style}</style>\n{inner}\n</svg>\n"
+    )
 
 
 def write(name, body):
@@ -32,355 +102,351 @@ def write(name, body):
         f.write(body)
 
 
-def svg(w, h, inner, style=""):
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-        f'role="img" fill="none">\n<style>\n'
-        f"text{{font-family:{MONO};}}\n.sans{{font-family:{SANS};}}\n{style}\n</style>\n{inner}\n</svg>\n"
-    )
-
-
-def wrap(text, width_px, size):
-    per_line = max(10, int(width_px / (size * 0.6)))
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        if len(cur) + len(w) + (1 if cur else 0) > per_line:
-            lines.append(cur)
+def wrap(text, width_px, size, adv=VT_W):
+    per = max(8, int(width_px / (size * adv)))
+    out, cur = [], ""
+    for w in text.split():
+        if cur and len(cur) + 1 + len(w) > per:
+            out.append(cur)
             cur = w
         else:
             cur = f"{cur} {w}" if cur else w
-    if cur:
-        lines.append(cur)
-    return lines
+    return out + ([cur] if cur else [])
 
 
-def corners(x, y, w, h, c=CYAN, s=14):
+def desktop(w, h, rx=14):
     return (
-        f'<path d="M{x} {y+s}V{y}H{x+s} M{x+w-s} {y}H{x+w}V{y+s} '
-        f'M{x+w} {y+h-s}V{y+h}H{x+w-s} M{x+s} {y+h}H{x}V{y+h-s}" stroke="{c}" stroke-width="2"/>'
+        f'<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">'
+        f'<rect width="2" height="2" fill="{DESK_DOT}"/></pattern></defs>'
+        f'<rect width="{w}" height="{h}" rx="{rx}" fill="{DESK}"/>'
+        f'<rect width="{w}" height="{h}" rx="{rx}" fill="url(#dots)"/>'
     )
 
 
-# ----------------------------------------------------------------- HERO
+def window(x, y, w, h, title, color, body="", cls="", delay=0.0, shadow=8):
+    """Cream window, 3px ink border, hard shadow, striped title bar."""
+    c = COL.get(color, color)
+    stripes = "".join(
+        f'<rect x="{x + 6}" y="{y + 9 + i * 6}" width="{w - 12}" height="2" fill="{INK}" opacity=".35"/>'
+        for i in range(4)
+    )
+    tw = len(title) * 11 * PS_W + 24
+    btns = "".join(
+        f'<rect x="{x + w - 36 - i * 30}" y="{y + 9}" width="22" height="22" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>'
+        for i in range(3)
+    )
+    glyphs = (
+        f'<path d="M{x + w - 31} {y + 14}l12 12m0 -12l-12 12" stroke="{INK}" stroke-width="3"/>'
+        f'<rect x="{x + w - 61}" y="{y + 14}" width="12" height="12" stroke="{INK}" stroke-width="2"/>'
+        f'<rect x="{x + w - 91}" y="{y + 22}" width="12" height="4" fill="{INK}"/>'
+    )
+    st = f' style="animation-delay:{delay:.2f}s"' if delay else ""
+    return (
+        f'<g class="win {cls}"{st}>'
+        f'<rect x="{x + shadow}" y="{y + shadow}" width="{w}" height="{h}" fill="{INK}"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="40" fill="{c}" stroke="{INK}" stroke-width="3"/>'
+        f"{stripes}"
+        f'<rect x="{x + 14}" y="{y + 7}" width="{tw}" height="26" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>'
+        f'<text class="ps" x="{x + 26}" y="{y + 26}" font-size="11" fill="{INK}">{escape(title)}</text>'
+        f"{btns}{glyphs}{body}</g>"
+    )
+
+
+WIN_POP = """
+.win{animation:pop .45s cubic-bezier(.2,1.6,.4,1) backwards;transform-box:fill-box;transform-origin:center;}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+"""
+
+
+def button(x, y, w, h, label, color=CREAM, size=12):
+    return (
+        f'<rect x="{x + 5}" y="{y + 5}" width="{w}" height="{h}" fill="{INK}"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}" stroke="{INK}" stroke-width="3"/>'
+        f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="3" fill="#ffffff" opacity=".6"/>'
+        f'<text class="ps" x="{x + w / 2}" y="{y + h / 2 + size / 2 - 1}" text-anchor="middle" font-size="{size}" fill="{INK}">{escape(label)}</text>'
+    )
+
+
+# ------------------------------------------------------------ PIXEL ICONS
+ICONS = {
+    # 8x8 bitmaps, "#" = ink, "o" = accent
+    "folder": ["........", "###.....", "#oo#####", "#oooooo#", "#oooooo#", "#oooooo#", "########", "........"],
+    "doc": [".#####..", ".#ooo##.", ".#ooooo#", ".#o###o#", ".#ooooo#", ".#o###o#", ".#ooooo#", ".#######"],
+    "chart": ["#.......", "#.....o.", "#....oo.", "#.o..oo.", "#.oo.oo.", "#.oooooo", "#.oooooo", "########"],
+    "trash": ["..####..", "########", ".#oooo#.", ".#o#o##.", ".#o#o##.", ".#o#o##.", ".#oooo#.", "..####.."],
+    "cross": ["..####..", "..#oo#..", "###oo###", "#oooooo#", "#oooooo#", "###oo###", "..#oo#..", "..####.."],
+    "net": ["...##...", "...#o...", "...##...", "#..##..#", "########", "##....##", "o#....#o", "##....##"],
+    "chat": ["########", "#oooooo#", "#o#o#oo#", "#oooooo#", "####o###", "...#o#..", "...##...", "........"],
+    "alarm": ["...##...", "..#oo#..", "..#oo#..", ".#oooo#.", ".#oooo#.", "#oooooo#", "########", "...##..."],
+    "code": ["........", ".#....#.", "#..#...#", "#..#...#", "#...#..#", "#...#..#", ".#....#.", "........"],
+    "chip": [".#.#.#..", "#######.", "#ooooo#.", "#o###o##", "#o###o#.", "#ooooo##", "#######.", ".#.#.#.."],
+    "mail": ["########", "##oooo##", "#o#oo#o#", "#oo##oo#", "#oooooo#", "#oooooo#", "########", "........"],
+    "power": ["...##...", ".#.##.#.", "#..##..#", "#..##..#", "#......#", "#......#", ".#....#.", "..####.."],
+    "warn": ["...##...", "..#oo#..", "..#oo#..", ".#o##o#.", ".#o##o#.", "#oooooo#", "#ooo#oo#", "########"],
+}
+
+
+def icon(name, x, y, px, accent):
+    out = []
+    for j, row in enumerate(ICONS[name]):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                out.append(f'<rect x="{x + i * px}" y="{y + j * px}" width="{px}" height="{px}" fill="{INK if ch == "#" else accent}"/>')
+    return "".join(out)
+
+
+def desk_icon(x, y, name, label, accent):
+    return (
+        f'<g>{icon(name, x + 16, y, 6, accent)}'
+        f'<rect x="{x - 4}" y="{y + 56}" width="{len(label) * 20 * VT_W + 12}" height="22" fill="{INK}"/>'
+        f'<text class="vt" x="{x + 2}" y="{y + 73}" font-size="20" fill="#ffffff">{escape(label)}</text></g>'
+    )
+
+
+# ================================================================= HERO
 def hero():
-    w, h = 1280, 520
-    grid = []
-    horizon = 330
-    for i in range(-24, 25):
-        grid.append(f'<line x1="{640 + i * 22}" y1="{horizon}" x2="{640 + i * 160}" y2="{h}"/>')
-    hlines = "".join(
-        f'<line class="hl" x1="0" x2="{w}" y1="{horizon}" y2="{horizon}" style="animation-delay:{-i * 0.5}s"/>'
-        for i in range(8)
+    w, h = 1280, 660
+    tb = h - 58
+    icons = "".join([
+        desk_icon(34, 34, "doc", "about.txt", COL["pink"]),
+        desk_icon(34, 134, "folder", "projects", COL["yellow"]),
+        desk_icon(34, 234, "chart", "stats.exe", COL["green"]),
+        desk_icon(34, 334, "chip", "stack.sys", COL["teal"]),
+        desk_icon(34, 434, "trash", "bugs", COL["orange"]),
+    ])
+
+    # --- welcome window, with a glitching name
+    wx, wy, ww, wh = 200, 30, 780, 400
+    ns = 50
+    nm = lambda cls, fill, dx=0, dy=0: (
+        f'<text class="ps {cls}" x="{wx + ww / 2 + dx}" y="{wy + 135 + dy}" text-anchor="middle" font-size="{ns}" fill="{fill}">{NAME}</text>')
+    welcome = (
+        nm("", COL["pink"], 4, 4)
+        + nm("gc", COL["teal"]) + nm("gm", COL["pink"]) + nm("", INK)
+        + f'<text class="vt" x="{wx + ww / 2}" y="{wy + 190}" text-anchor="middle" font-size="38" fill="{INK}">{escape(ROLE)}</text>'
+        f'<rect x="{wx + 40}" y="{wy + 222}" width="{ww - 80}" height="64" fill="{SCREEN}" stroke="{INK}" stroke-width="3"/>'
+        f'<text class="vt" x="{wx + 60}" y="{wy + 264}" font-size="32" fill="{PHOS}">C:\\&gt; {escape(TAGLINE.lower())}</text>'
+        f'<rect class="blink" x="{wx + 60 + (len(TAGLINE) + 5) * 32 * VT_W + 4}" y="{wy + 242}" width="14" height="28" fill="{PHOS}"/>'
     )
-    stars = "".join(
-        f'<circle cx="{(i * 397) % w}" cy="{(i * 151) % 300 + 6}" r="{1 + (i % 3) * 0.4}" '
-        f'class="star" style="animation-delay:{(i % 7) * 0.45}s"/>'
-        for i in range(70)
+    cx = wx + 40
+    for i, cname in enumerate(["RAG", "AGENTS", "GO / TS / PY", "SHIPS TO PROD"]):
+        cw_ = len(cname) * 11 + 28
+        welcome += f'<g class="chip" style="animation-delay:{i * .25:.2f}s">' + button(cx, wy + 316, cw_, 40, cname, list(COL.values())[i], 11) + "</g>"
+        cx += cw_ + 18
+    win_main = window(wx, wy, ww, wh, "WELCOME.EXE", "pink", welcome, delay=3.4)
+
+    # --- status log
+    sx, sy, sw, sh = 996, 100, 262, 300
+    body = f'<rect x="{sx + 14}" y="{sy + 54}" width="{sw - 28}" height="{sh - 70}" fill="{SCREEN}" stroke="{INK}" stroke-width="3"/>'
+    for i, (st, txt) in enumerate([("OK", "rag evals"), ("OK", "edgeproxy"), ("OK", "triage"), ("OK", "interviewhub"), ("..", "next idea")]):
+        col = PHOS if st == "OK" else COL["yellow"]
+        body += (f'<text class="vt line" style="animation-delay:{4.0 + i * .35:.2f}s" x="{sx + 28}" y="{sy + 92 + i * 38}" font-size="24">'
+                 f'<tspan fill="{col}">[{st}]</tspan><tspan fill="#d6ffe6"> {txt}</tspan></text>')
+    body += f'<rect class="blink" x="{sx + 28}" y="{sy + 92 + 5 * 38 - 18}" width="10" height="20" fill="{PHOS}"/>'
+    win_log = window(sx, sy, sw, sh, "STATUS.LOG", "green", body, delay=3.7)
+
+    # --- screensaver window: bouncing logo
+    vx, vy, vw, vh = 200, 455, 360, 128
+    ss = (f'<rect x="{vx + 10}" y="{vy + 48}" width="{vw - 20}" height="{vh - 58}" fill="{SCREEN}" stroke="{INK}" stroke-width="3"/>'
+          f'<svg x="{vx + 13}" y="{vy + 51}" width="{vw - 26}" height="{vh - 64}" overflow="hidden">'
+          f'<g class="bx"><g class="by"><rect width="128" height="30" fill="{COL["pink"]}" class="hue" stroke="{INK}" stroke-width="2"/>'
+          f'<text class="ps" x="64" y="20" text-anchor="middle" font-size="11" fill="{INK}">PAVAN.OS</text></g></g></svg>')
+    win_ss = window(vx, vy, vw, vh, "SCREENSAVER.SCR", "teal", ss, delay=4.0, shadow=6)
+
+    # --- error dialog that keeps popping up
+    ex, ey, ew, eh = 590, 455, 390, 128
+    err = (icon("warn", ex + 18, ey + 54, 7, COL["yellow"])
+           + f'<text class="vt" x="{ex + 90}" y="{ey + 74}" font-size="26" fill="{INK}">FATAL: too much shipping.</text>'
+           f'<text class="vt" x="{ex + 90}" y="{ey + 96}" font-size="20" fill="#5b5446">error: sleep.exe missing</text>'
+           + button(ex + ew - 124, ey + eh - 30, 106, 22, "SHIP IT", COL["yellow"], 9))
+    win_err = f'<g class="errpop">{window(ex, ey, ew, eh, "ERROR", "orange", err, shadow=6)}</g>'
+
+    # --- sticky note
+    note = (
+        f'<g transform="rotate(-4 1120 480)"><g class="win" style="animation-delay:4.2s">'
+        f'<rect x="1010" y="420" width="220" height="130" fill="{INK}" transform="translate(6,6)"/>'
+        f'<rect x="1010" y="420" width="220" height="130" fill="{COL["yellow"]}" stroke="{INK}" stroke-width="3"/>'
+        f'<text class="vt" x="1026" y="456" font-size="24" fill="{INK}">todo:</text>'
+        f'<text class="vt" x="1026" y="484" font-size="24" fill="{INK}">[x] ship it</text>'
+        f'<text class="vt" x="1026" y="512" font-size="24" fill="{INK}">[x] ship it again</text>'
+        f'<text class="vt" x="1026" y="540" font-size="24" fill="{INK}">[ ] sleep</text></g></g>'
     )
-    sun_slices = "".join(
-        f'<rect x="500" y="{250 + i * 14}" width="280" height="{3 + i * 1.4:.1f}" fill="{BG}"/>' for i in range(6)
+
+    # --- taskbar
+    taskbar = (
+        f'<rect x="0" y="{tb}" width="{w}" height="58" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>'
+        + button(12, tb + 10, 130, 38, "START", COL["yellow"], 13)
+        + "".join(
+            f'<rect x="{164 + i * 190}" y="{tb + 10}" width="178" height="38" fill="{CREAM_D if i == 0 else CREAM}" stroke="{INK}" stroke-width="3"/>'
+            f'<text class="ps" x="{178 + i * 190}" y="{tb + 34}" font-size="10" fill="{INK}">{t}</text>'
+            for i, t in enumerate(["WELCOME.EXE", "STATUS.LOG", "SCREENSAV"]))
+        + f'<rect x="{w - 250}" y="{tb + 10}" width="238" height="38" fill="{CREAM_D}" stroke="{INK}" stroke-width="3"/>'
+        f'<circle class="blink" cx="{w - 228}" cy="{tb + 29}" r="6" fill="{COL["green"]}"/>'
+        f'<text class="ps" x="{w - 210}" y="{tb + 34}" font-size="10" fill="{INK}">ONLINE {date.today():%y.%m}</text>'
     )
-    name = "PAVAN ADITYA"
-    roles = ["AI ENGINEER", "BACKEND ENGINEER", "RAG SYSTEMS", "SHIPS TO PROD"]
-    role_txt = "".join(
-        f'<text class="role" x="640" y="186" text-anchor="middle" style="animation-delay:{i * 3}s">'
-        f"// {r}</text>"
-        for i, r in enumerate(roles)
+
+    cursor = ('<g class="cursor"><path d="M0 0 L0 26 L7 20 L12 31 L17 29 L12 18 L21 18 Z" '
+              f'fill="#ffffff" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/></g>')
+
+    # --- CRT: scanlines, rolling bar, vignette
+    crt = (
+        f'<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#000" opacity=".22"/></pattern>'
+        f'<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>'
+        f'<linearGradient id="roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+        f'<rect width="{w}" height="{h}" rx="14" fill="url(#scan)"/>'
+        f'<rect class="roll" width="{w}" height="90" fill="url(#roll)"/>'
+        f'<rect width="{w}" height="{h}" rx="14" fill="url(#vig)"/>'
+        f'<rect class="flicker" width="{w}" height="{h}" rx="14" fill="#fff"/>'
     )
-    style = f"""
-.star{{fill:{TEXT};animation:tw 3.2s ease-in-out infinite;}}
-@keyframes tw{{0%,100%{{opacity:.15}}50%{{opacity:.9}}}}
-.grid line{{stroke:{MAGENTA};stroke-opacity:.45;stroke-width:1;}}
-.hl{{stroke:{MAGENTA};stroke-width:1.2;animation:fall 4s linear infinite;transform-origin:center;}}
-@keyframes fall{{0%{{transform:translateY(0);opacity:.1}}100%{{transform:translateY({h - horizon}px);opacity:.9}}}}
-.name{{font-size:96px;font-weight:800;letter-spacing:8px;}}
-.g1{{fill:{CYAN};animation:gl1 2.6s infinite steps(1);opacity:.85}}
-.g2{{fill:{MAGENTA};animation:gl2 2.6s infinite steps(1);opacity:.85}}
-@keyframes gl1{{0%,86%,100%{{transform:translate(0,0)}}88%{{transform:translate(-6px,2px)}}91%{{transform:translate(4px,-2px)}}94%{{transform:translate(-2px,0)}}}}
-@keyframes gl2{{0%,86%,100%{{transform:translate(0,0)}}88%{{transform:translate(6px,-2px)}}91%{{transform:translate(-4px,2px)}}94%{{transform:translate(2px,0)}}}}
-.main{{fill:{TEXT};}}
-.role{{fill:{CYAN};font-size:24px;letter-spacing:6px;opacity:0;animation:role 12s infinite;}}
-@keyframes role{{0%{{opacity:0;transform:translateY(8px)}}3%,22%{{opacity:1;transform:translateY(0)}}25%,100%{{opacity:0;transform:translateY(-8px)}}}}
-.hud{{fill:{MUTED};font-size:13px;letter-spacing:2px;}}
-.dot{{fill:{GREEN};animation:blink 1.2s infinite;}}
-@keyframes blink{{50%{{opacity:.15}}}}
-.scan{{fill:url(#scan);animation:scan 6s linear infinite;}}
-@keyframes scan{{0%{{transform:translateY(-120px)}}100%{{transform:translateY({h}px)}}}}
+
+    # --- boot overlay (resting state: gone)
+    bios = ["PAVAN.OS BIOS v26.12", "", "CPU ........ caffeine-powered @ 3am", "MEMORY ..... 10,000+ pipelines OK",
+            "loading rag.sys ............ OK", "loading edgeproxy.drv ...... OK", "loading agents.dll ......... OK",
+            "mounting /projects ......... OK", "", "starting desktop..."]
+    boot_lines = "".join(
+        f'<text class="vt bl" style="animation-delay:{0.15 + i * 0.22:.2f}s" x="60" y="{80 + i * 36}" font-size="30" fill="{PHOS}">{escape(t)}</text>'
+        for i, t in enumerate(bios) if t)
+    boot = (f'<g class="boot"><rect width="{w}" height="{h}" rx="14" fill="{SCREEN}"/>{boot_lines}'
+            f'<rect x="60" y="{h - 110}" width="{w - 120}" height="30" stroke="{PHOS}" stroke-width="3"/>'
+            f'<rect class="bar" x="66" y="{h - 104}" width="{w - 132}" height="18" fill="{PHOS}"/></g>')
+
+    style = WIN_POP + f"""
+.boot{{opacity:0;animation:boot 3.3s steps(1) backwards;}}
+@keyframes boot{{0%,99%{{opacity:1}}100%{{opacity:0}}}}
+.bl{{animation:show 3.3s steps(1) backwards;}}@keyframes show{{0%{{opacity:0}}1%{{opacity:1}}}}
+.bar{{transform-box:fill-box;transform-origin:left;animation:fill 2.4s .5s steps(24) backwards;}}@keyframes fill{{from{{transform:scaleX(0)}}}}
+.line{{animation:fade .3s backwards;}}@keyframes fade{{from{{opacity:0}}}}
+.gc,.gm{{opacity:0;animation:glitch 3s 4s steps(1) infinite;}}
+.gm{{animation-name:glitch2;}}
+@keyframes glitch{{0%,84%,100%{{opacity:0;transform:none}}86%{{opacity:.9;transform:translate(-7px,2px)}}90%{{opacity:.9;transform:translate(5px,-3px)}}94%{{opacity:.9;transform:translate(-3px,0)}}}}
+@keyframes glitch2{{0%,84%,100%{{opacity:0;transform:none}}86%{{opacity:.9;transform:translate(7px,-2px)}}90%{{opacity:.9;transform:translate(-5px,3px)}}94%{{opacity:.9;transform:translate(3px,0)}}}}
+.chip{{animation:hop 2.4s ease-in-out infinite;}}@keyframes hop{{0%,70%,100%{{transform:none}}80%{{transform:translateY(-8px)}}}}
+.bx{{transform:translateX(100px);animation:bx 3.7s linear infinite alternate;}}@keyframes bx{{from{{transform:translateX(0)}}to{{transform:translateX({vw - 26 - 128}px)}}}}
+.by{{transform:translateY(16px);animation:by 2.3s linear infinite alternate;}}@keyframes by{{from{{transform:translateY(0)}}to{{transform:translateY({vh - 64 - 30}px)}}}}
+.hue{{animation:hue 8s steps(4) infinite;}}@keyframes hue{{0%{{fill:{COL["pink"]}}}25%{{fill:{COL["yellow"]}}}50%{{fill:{COL["teal"]}}}75%{{fill:{COL["green"]}}}}}
+.errpop{{animation:err 7s 5s infinite;transform-box:fill-box;transform-origin:center;}}
+@keyframes err{{0%{{opacity:0;transform:scale(.4)}}5%{{opacity:1;transform:scale(1.08)}}8%{{transform:scale(1)}}10%{{transform:translateX(-8px)}}12%{{transform:translateX(8px)}}14%{{transform:translateX(-5px)}}16%,100%{{transform:none}}}}
+.roll{{animation:roll 7s linear infinite;}}@keyframes roll{{from{{transform:translateY(-90px)}}to{{transform:translateY({h}px)}}}}
+.flicker{{opacity:0;animation:flick 9s 3.3s infinite;}}@keyframes flick{{0%,100%{{opacity:0}}1%{{opacity:.06}}2%{{opacity:0}}3%{{opacity:.04}}4%{{opacity:0}}}}
+.cursor{{transform:translate(905px,395px);animation:move 12s 4.4s ease-in-out infinite;}}
+@keyframes move{{
+ 0%{{transform:translate(905px,395px)}} 18%{{transform:translate(72px,170px)}} 22%{{transform:translate(72px,170px) scale(.85)}}
+ 25%{{transform:translate(72px,170px)}} 45%{{transform:translate(940px,{ey + eh - 24}px)}} 50%{{transform:translate(940px,{ey + eh - 24}px) scale(.85)}}
+ 53%{{transform:translate(940px,{ey + eh - 24}px)}} 75%{{transform:translate(70px,{tb + 28}px)}} 79%{{transform:translate(70px,{tb + 28}px) scale(.85)}}
+ 82%{{transform:translate(70px,{tb + 28}px)}} 100%{{transform:translate(905px,395px)}}}}
 """
-    inner = f"""
-<defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{BG}"/><stop offset=".62" stop-color="#140a2a"/><stop offset="1" stop-color="{BG}"/>
-  </linearGradient>
-  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#ffd36e"/><stop offset=".5" stop-color="{MAGENTA}"/><stop offset="1" stop-color="{VIOLET}"/>
-  </linearGradient>
-  <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{CYAN}" stop-opacity="0"/><stop offset=".5" stop-color="{CYAN}" stop-opacity=".07"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/>
-  </linearGradient>
-  <clipPath id="ground"><rect x="0" y="{horizon}" width="{w}" height="{h - horizon}"/></clipPath>
-  <clipPath id="sunclip"><rect x="0" y="0" width="{w}" height="{horizon}"/></clipPath>
-  <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-    <stop offset="0" stop-color="{MAGENTA}" stop-opacity=".35"/><stop offset="1" stop-color="{MAGENTA}" stop-opacity="0"/>
-  </radialGradient>
-</defs>
-<rect width="{w}" height="{h}" rx="18" fill="url(#sky)"/>
-{stars}
-<ellipse cx="640" cy="{horizon}" rx="420" ry="190" fill="url(#glow)"/>
-<g clip-path="url(#sunclip)"><circle cx="640" cy="{horizon}" r="118" fill="url(#sun)" opacity=".9"/>{sun_slices}</g>
-<g clip-path="url(#ground)"><rect x="0" y="{horizon}" width="{w}" height="{h - horizon}" fill="#0a0616"/>
-  <g class="grid">{''.join(grid)}</g>{hlines}</g>
-<line x1="0" x2="{w}" y1="{horizon}" y2="{horizon}" stroke="{MAGENTA}" stroke-width="2"/>
-<g transform="translate(0,0)">
-  <text class="name g1" x="640" y="134" text-anchor="middle">{name}</text>
-  <text class="name g2" x="640" y="134" text-anchor="middle">{name}</text>
-  <text class="name main" x="640" y="134" text-anchor="middle">{name}</text>
-</g>
-{role_txt}
-{corners(24, 24, w - 48, h - 48)}
-<circle class="dot" cx="58" cy="56" r="5"/>
-<text class="hud" x="72" y="61">SYSTEM ONLINE</text>
-<text class="hud" x="{w - 58}" y="61" text-anchor="end">github.com/{USER}</text>
-<text class="hud" x="58" y="{h - 46}">BUILD &#183; SHIP &#183; SURVIVE PRODUCTION</text>
-<text class="hud" x="{w - 58}" y="{h - 46}" text-anchor="end">v{date.today():%Y.%m}</text>
-<rect class="scan" x="0" y="0" width="{w}" height="120"/>
-"""
+    inner = desktop(w, h) + icons + win_main + win_log + win_ss + win_err + note + taskbar + cursor + crt + boot
     write("hero.svg", svg(w, h, inner, style))
 
 
-# ------------------------------------------------------------------ NAV
-NAV = [("01", "ABOUT"), ("02", "SERVICES"), ("03", "WORK"), ("04", "STACK"), ("05", "SIGNAL")]
+# ============================================================ TASKBAR NAV
+NAV = [("START", "top", "power", "yellow"), ("ABOUT", "about", "doc", "pink"), ("WORK", "work", "folder", "yellow"),
+       ("STACK", "stack", "chip", "teal"), ("STATS", "stats", "chart", "green"), ("CONTACT", "contact", "mail", "blue")]
 
 
 def nav():
-    for num, label in NAV:
-        w, h = 200, 52
-        style = f"""
-.b{{stroke:{CYAN};stroke-width:1.5;stroke-dasharray:6 4;animation:run 3s linear infinite;}}
-@keyframes run{{to{{stroke-dashoffset:-40}}}}
-"""
-        inner = f"""
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="10" fill="{PANEL}"/>
-<rect class="b" x="1" y="1" width="{w - 2}" height="{h - 2}" rx="10"/>
-<text x="22" y="32" font-size="13" fill="{MAGENTA}">{num}</text>
-<text x="52" y="32" font-size="15" font-weight="700" letter-spacing="3" fill="{TEXT}">{label}</text>
-"""
-        write(f"nav-{label.lower()}.svg", svg(w, h, inner, style))
+    for label, _, ic, color in NAV:
+        w, h = 200, 64
+        inner = (
+            f'<rect x="7" y="9" width="{w - 14}" height="{h - 16}" fill="{INK}"/>'
+            f'<rect x="2" y="4" width="{w - 14}" height="{h - 16}" fill="{CREAM}" stroke="{INK}" stroke-width="3"/>'
+            f'<rect x="6" y="8" width="{w - 22}" height="3" fill="#ffffff" opacity=".7"/>'
+            f'{icon(ic, 16, 14, 4, COL[color])}'
+            f'<text class="ps" x="60" y="37" font-size="12" fill="{INK}">{label}</text>'
+        )
+        write(f"nav-{label.lower()}.svg", svg(w, h, inner))
 
 
-# -------------------------------------------------------- SECTION HEADS
-def section(num, title, sub):
-    w, h = 1280, 110
-    style = f"""
-.ln{{stroke:url(#lg);stroke-width:2;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 2.2s ease-out forwards;}}
-@keyframes draw{{to{{stroke-dashoffset:0}}}}
-.n{{fill:{MAGENTA};font-size:20px;}}
-.t{{fill:{TEXT};font-size:40px;font-weight:800;letter-spacing:4px;}}
-.s{{fill:{MUTED};font-size:16px;}}
-"""
-    inner = f"""
-<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="{CYAN}"/><stop offset=".5" stop-color="{VIOLET}"/><stop offset="1" stop-color="{MAGENTA}" stop-opacity="0"/></linearGradient></defs>
-<text class="n" x="8" y="40">{num} //</text>
-<text class="t" x="80" y="46">{escape(title)}</text>
-<text class="s" x="80" y="78">{escape(sub)}</text>
-<line class="ln" x1="8" x2="{w - 8}" y1="100" y2="100"/>
-"""
-    write(f"section-{num}.svg", svg(w, h, inner, style))
-
-
-# ---------------------------------------------------------------- ABOUT
+# ================================================================ ABOUT
 def about():
-    w = 1280
-    lines = [
-        ("$", "whoami", CYAN),
-        ("", "pavan aditya / ai engineer + backend engineer", TEXT),
-        ("$", "cat focus.txt", CYAN),
-        ("", "retrieval that is actually right. evals on every commit.", TEXT),
-        ("", "backends that don't fall over at 3am.", TEXT),
-        ("$", "ls ./shipping", CYAN),
-        ("", "healthcare-rag/   edgeproxy/   interviewhub/   aiops-triage/", GREEN),
-        ("$", "echo $STATUS", CYAN),
-        ("", "open to interesting problems and good people", MAGENTA),
-    ]
-    top, step = 84, 34
-    h = top + step * len(lines) + 40
-    rows = []
-    for i, (p, t, c) in enumerate(lines):
-        y = top + i * step
-        d = 0.35 + i * 0.45
-        prompt = f'<tspan fill="{GREEN}">pavan@prod</tspan><tspan fill="{MUTED}">:~</tspan><tspan fill="{TEXT}">{p}&#160;</tspan>' if p else ""
-        rows.append(
-            f'<text class="r" x="40" y="{y}" font-size="19" style="animation-delay:{d:.2f}s">{prompt}'
-            f'<tspan fill="{c}">{escape(t)}</tspan></text>'
-        )
-    last_y = top + (len(lines)) * step
-    style = f"""
-.r{{opacity:0;animation:in .35s ease-out forwards;}}
-@keyframes in{{from{{opacity:0;transform:translateX(-10px)}}to{{opacity:1;transform:none}}}}
-.cur{{fill:{CYAN};animation:blink 1s steps(1) infinite;}}
-@keyframes blink{{50%{{opacity:0}}}}
-"""
-    inner = f"""
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="16" fill="{PANEL}" stroke="{LINE}" stroke-width="2"/>
-<rect x="1" y="1" width="{w - 2}" height="44" rx="16" fill="#11112a"/>
-<rect x="1" y="30" width="{w - 2}" height="15" fill="#11112a"/>
-<circle cx="30" cy="23" r="7" fill="#ff5f57"/><circle cx="54" cy="23" r="7" fill="#febc2e"/><circle cx="78" cy="23" r="7" fill="#28c840"/>
-<text x="{w / 2}" y="28" text-anchor="middle" font-size="14" fill="{MUTED}">~/about — zsh</text>
-{''.join(rows)}
-<text class="r" x="40" y="{last_y}" font-size="19" style="animation-delay:{0.35 + len(lines) * 0.45:.2f}s"><tspan fill="{GREEN}">pavan@prod</tspan><tspan fill="{MUTED}">:~</tspan><tspan fill="{TEXT}">$&#160;</tspan></text>
-<rect class="cur" x="215" y="{last_y - 17}" width="11" height="21"/>
-"""
-    write("about.svg", svg(w, h, inner, style))
+    w, h = 1280, 470
+    nx, ny, nw, nh = 26, 24, 780, 410
+    lines = ["Hi, I'm Pavan.", "", "I like the unglamorous part of AI:", " * retrieval that is actually right",
+             " * evals that run on every single commit", " * backends that don't fall over at 3am", "",
+             "Learn it. Build it. Ship it for others."]
+    menu = "".join(
+        f'<text class="vt" x="{nx + 18 + i * 90}" y="{ny + 66}" font-size="24" fill="{INK}"><tspan text-decoration="underline">{m[0]}</tspan>{m[1:]}</text>'
+        for i, m in enumerate(["File", "Edit", "View", "Help"]))
+    text = "".join(
+        f'<text class="vt line" style="animation-delay:{0.3 + i * 0.12:.2f}s" x="{nx + 26}" y="{ny + 118 + i * 34}" font-size="30" fill="{INK}">{escape(t)}</text>'
+        for i, t in enumerate(lines) if t)
+    body = (
+        f'<rect x="{nx + 3}" y="{ny + 40}" width="{nw - 6}" height="36" fill="{CREAM_D}"/>{menu}'
+        f'<line x1="{nx}" x2="{nx + nw}" y1="{ny + 76}" y2="{ny + 76}" stroke="{INK}" stroke-width="3"/>'
+        f'<rect x="{nx + 14}" y="{ny + 88}" width="{nw - 28}" height="{nh - 104}" fill="#fffdf6" stroke="{INK}" stroke-width="2"/>'
+        f"{text}"
+        f'<rect class="blink" x="{nx + 26 + len(lines[-1]) * 30 * VT_W + 6}" y="{ny + 118 + 7 * 34 - 24}" width="12" height="28" fill="{INK}"/>'
+    )
+    note = window(nx, ny, nw, nh, "ABOUT.TXT - NOTEPAD", "pink", body)
+
+    px, py, pw, ph = 840, 24, 410, 410
+    kv = [("role", "ai + backend"), ("focus", "rag, agents"), ("langs", "py ts js go"), ("mode", "shipping"),
+          ("uptime", "24/7"), ("status", "open to work")]
+    rows = ""
+    for i, (k, v) in enumerate(kv):
+        y = py + 96 + i * 50
+        rows += (f'<rect x="{px + 20}" y="{y - 28}" width="{pw - 40}" height="40" fill="{"#fffdf6" if i % 2 else CREAM_D}" stroke="{INK}" stroke-width="2"/>'
+                 f'<text class="vt" x="{px + 34}" y="{y}" font-size="28" fill="{COL["blue"]}">{k}</text>'
+                 f'<text class="vt" x="{px + 150}" y="{y}" font-size="28" fill="{INK}">= {escape(v)}</text>')
+    prof = window(px, py, pw, ph, "PROFILE.INI", "yellow", rows, delay=0.15)
+    write("about.svg", svg(w, h, desktop(w, h) + note + prof,
+                           WIN_POP + ".line{animation:fade .25s backwards;}@keyframes fade{from{opacity:0}}"))
 
 
-# ------------------------------------------------------------- SERVICES
-def services():
-    w, h = 1280, 300
-    items = [
-        ("AI + RAG SYSTEMS", CYAN, "Hybrid retrieval, safety routing, cited answers, and evals wired into CI so quality never silently drops.", "rag"),
-        ("BACKEND ENGINEERING", VIOLET, "APIs in Node, TypeScript and Go with retries, health checks, metrics and graceful shutdown.", "be"),
-        ("AGENTS + AUTOMATION", MAGENTA, "Agentic document intelligence and AIOps triage: LLMs that do real work, not demos.", "ag"),
-    ]
-    cw, gap = 404, 34
-    parts = []
-    for i, (title, c, desc, icon) in enumerate(items):
-        x = i * (cw + gap) + 1
-        body = "".join(
-            f'<text x="{x + 28}" y="{168 + j * 26}" font-size="16" fill="{MUTED}" class="sans">{escape(l)}</text>'
-            for j, l in enumerate(wrap(desc, cw - 56, 16 * 0.92))
-        )
-        cx, cy = x + 52, 70
-        if icon == "rag":
-            ic = (f'<circle cx="{cx}" cy="{cy}" r="22" stroke="{c}" stroke-width="2"/>'
-                  f'<circle class="orb" cx="{cx}" cy="{cy - 22}" r="5" fill="{c}"/>'
-                  f'<circle cx="{cx}" cy="{cy}" r="7" fill="{c}"/>')
-        elif icon == "be":
-            ic = "".join(f'<rect x="{cx - 24}" y="{cy - 22 + k * 16}" width="48" height="11" rx="3" stroke="{c}" stroke-width="2"/>'
-                         f'<circle class="led" style="animation-delay:{k * .3}s" cx="{cx + 16}" cy="{cy - 16.5 + k * 16}" r="2.5" fill="{GREEN}"/>' for k in range(3))
-        else:
-            ic = (f'<path d="M{cx - 22} {cy + 18} L{cx} {cy - 22} L{cx + 22} {cy + 18} Z" stroke="{c}" stroke-width="2"/>'
-                  f'<circle class="pulse" cx="{cx}" cy="{cy + 4}" r="6" fill="{c}"/>')
-        parts.append(f"""
-<g>
-<rect x="{x}" y="1" width="{cw}" height="{h - 2}" rx="16" fill="{PANEL}" stroke="{LINE}" stroke-width="2"/>
-<rect x="{x}" y="1" width="{cw}" height="4" rx="2" fill="{c}"/>
-{ic}
-<text x="{x + 28}" y="132" font-size="20" font-weight="800" letter-spacing="2" fill="{TEXT}">{title}</text>
-{body}
-</g>""")
-    style = f"""
-.orb{{transform-box:view-box;animation:orbit 3s linear infinite;}}
-@keyframes orbit{{from{{transform:rotate(0deg)}}to{{transform:rotate(360deg)}}}}
-.led{{animation:blink 1.4s infinite;}}
-@keyframes blink{{50%{{opacity:.15}}}}
-.pulse{{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite;}}
-@keyframes pulse{{50%{{transform:scale(1.6);opacity:.4}}}}
-"""
-    # orbit around each card's own center
-    inner = "".join(parts)
-    for i in range(3):
-        x = i * (cw + gap) + 1
-        inner = inner.replace(
-            f'<circle class="orb" cx="{x + 52}"',
-            f'<circle class="orb" style="transform-origin:{x + 52}px 70px" cx="{x + 52}"',
-        )
-    write("services.svg", svg(w, h, inner, style))
-
-
-# ------------------------------------------------------------- PROJECTS
-PROJECTS = [
-    ("healthcare-rag-assistant", "Healthcare RAG Assistant", CYAN,
-     "RAG over NIH MedQuAD with hybrid retrieval, safety routing, cited answers and evals running in CI.",
-     ["Python", "RAG", "Evals", "CI"]),
-    ("edgeproxy", "EdgeProxy", VIOLET,
-     "Production-style Layer-7 load balancer in Go: health checks, retries, consistent hashing, Prometheus metrics.",
-     ["Go", "L7", "Prometheus"]),
-    ("Interview_platform", "InterviewHub", MAGENTA,
-     "Real-time coding interviews: HD video, live code sync, in-browser judge, AI interview reports and mock interviews.",
-     ["JavaScript", "Realtime", "AI"]),
-    ("Operational-Risk-Insights-AI", "Operational Risk Insights", GREEN,
-     "Keyword extraction and semantic chunking over 10,000+ pipelines, used in a production system.",
-     ["Python", "NLP", "Production"]),
-    ("aiops-incident-triage", "AIOps Incident Triage", "#ffb020",
-     "AI-powered incident triage that helps on-call engineers get from alert to root cause faster.",
-     ["Python", "AIOps", "LLM"]),
-    ("LeetcodeBackend", "LeetcodeBackend", "#4da3ff",
-     "Scalable backend for a coding-practice platform, built in TypeScript.",
-     ["TypeScript", "Node.js", "Backend"]),
-]
-
-
+# ============================================================= PROJECTS
 def project_cards():
-    w, h = 620, 300
-    for i, (repo, title, c, desc, tags) in enumerate(PROJECTS):
-        body = "".join(
-            f'<text x="34" y="{150 + j * 26}" font-size="16" fill="{MUTED}" class="sans">{escape(l)}</text>'
-            for j, l in enumerate(wrap(desc, w - 70, 16 * 0.9))
-        )
-        tx, chips = 34, []
+    w, h = 620, 380
+    style = WIN_POP + """
+.runbtn{animation:press 2.4s steps(1) infinite;}
+@keyframes press{0%,80%{transform:none}84%,92%{transform:translate(4px,4px)}}
+"""
+    for i, (repo, fname, title, color, desc, tags, ic) in enumerate(PROJECTS):
+        c = COL[color]
+        x, y, ww, wh = 20, 20, w - 48, h - 46
+        tsize = 22 if len(title) <= 14 else 18
+        body = (icon(ic, x + 26, y + 64, 8, c)
+                + f'<text class="ps" x="{x + 110}" y="{y + 100}" font-size="{tsize}" fill="{INK}">{escape(title)}</text>'
+                f'<text class="vt" x="{x + 110}" y="{y + 130}" font-size="22" fill="#5b5446">/{escape(repo)}</text>')
+        for j, ln in enumerate(wrap(desc, ww - 52, 27)):
+            body += f'<text class="vt" x="{x + 26}" y="{y + 180 + j * 28}" font-size="27" fill="{INK}">{escape(ln)}</text>'
+        tx = x + 26
         for t in tags:
-            tw = len(t) * 8.4 + 24
-            chips.append(f'<rect x="{tx}" y="226" width="{tw}" height="28" rx="14" fill="{c}" fill-opacity=".12" stroke="{c}" stroke-opacity=".5"/>'
-                         f'<text x="{tx + tw / 2}" y="245" text-anchor="middle" font-size="13" fill="{c}">{escape(t)}</text>')
+            tw = len(t) * 9 + 22
+            body += (f'<rect x="{tx}" y="{y + wh - 56}" width="{tw}" height="30" fill="{c}" stroke="{INK}" stroke-width="2"/>'
+                     f'<text class="ps" x="{tx + tw / 2}" y="{y + wh - 36}" text-anchor="middle" font-size="9" fill="{INK}">{escape(t)}</text>')
             tx += tw + 10
-        style = f"""
-.edge{{stroke:{c};stroke-width:2;stroke-dasharray:120 1800;animation:trace 5s linear infinite;}}
-@keyframes trace{{to{{stroke-dashoffset:-1920}}}}
-.arrow{{animation:nudge 1.6s ease-in-out infinite;}}
-@keyframes nudge{{50%{{transform:translateX(6px)}}}}
-"""
-        inner = f"""
-<defs><radialGradient id="gl" cx="1" cy="0" r="1"><stop offset="0" stop-color="{c}" stop-opacity=".18"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient></defs>
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="18" fill="{PANEL}" stroke="{LINE}" stroke-width="2"/>
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="18" fill="url(#gl)"/>
-<rect class="edge" x="1" y="1" width="{w - 2}" height="{h - 2}" rx="18"/>
-<text x="34" y="58" font-size="15" fill="{c}" letter-spacing="2">PROJECT {i + 1:02d}</text>
-<text x="{w - 34}" y="58" font-size="13" fill="{MUTED}" text-anchor="end">/{escape(repo)}</text>
-<text x="34" y="106" font-size="32" font-weight="800" fill="{TEXT}" class="sans">{escape(title)}</text>
-{body}
-{''.join(chips)}
-<g class="arrow"><text x="{w - 34}" y="246" text-anchor="end" font-size="15" fill="{c}" font-weight="700">OPEN &#8594;</text></g>
-"""
-        write(f"project-{i + 1}.svg", svg(w, h, inner, style))
+        body += f'<g class="runbtn">{button(x + ww - 140, y + wh - 62, 116, 40, "RUN >", c, 12)}</g>'
+        write(f"project-{i + 1}.svg", svg(w, h, desktop(w, h) + window(x, y, ww, wh, fname.upper(), color, body), style))
 
 
-# ---------------------------------------------------------------- STACK
-STACK = [
-    ("LANGUAGES", CYAN, ["Python", "TypeScript", "JavaScript", "Go", "SQL"]),
-    ("BACKEND + DATA", VIOLET, ["Node.js", "Express", "MongoDB", "PostgreSQL", "Redis"]),
-    ("AI / ML", MAGENTA, ["RAG", "LLM Agents", "Embeddings", "PyTorch", "scikit-learn"]),
-    ("INFRA", GREEN, ["Docker", "Linux", "Prometheus", "GitHub Actions", "CI Evals"]),
-]
-
-
+# ================================================================ STACK
 def stack():
     w = 1280
-    row_h = 72
-    h = len(STACK) * row_h + 40
-    rows = []
-    for i, (label, c, items) in enumerate(STACK):
-        y = 30 + i * row_h
-        rows.append(f'<text x="34" y="{y + 30}" font-size="15" letter-spacing="3" fill="{c}" font-weight="700">{label}</text>')
-        x = 300
-        for j, it in enumerate(items):
-            tw = len(it) * 9.6 + 34
-            d = i * 0.25 + j * 0.08
-            rows.append(
-                f'<g class="pill" style="animation-delay:{d:.2f}s"><rect x="{x}" y="{y + 8}" width="{tw}" height="34" rx="8" fill="{c}" fill-opacity=".08" stroke="{c}" stroke-opacity=".45"/>'
-                f'<text x="{x + tw / 2}" y="{y + 30}" text-anchor="middle" font-size="15" fill="{TEXT}">{escape(it)}</text></g>'
-            )
-            x += tw + 12
-        if i < len(STACK) - 1:
-            rows.append(f'<line x1="34" x2="{w - 34}" y1="{y + row_h - 6}" y2="{y + row_h - 6}" stroke="{LINE}"/>')
-    style = """
-.pill{opacity:0;animation:pop .4s ease-out forwards;}
-@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    rows_h = 86
+    h = 140 + rows_h * len(STACK) + 40
+    x, y, ww, wh = 26, 24, w - 60, h - 52
+    body = f'<text class="vt" x="{x + 30}" y="{y + 82}" font-size="30" fill="{INK}">Installing pavan_stack ... please do not turn off your computer.</text>'
+    for i, (label, color, items) in enumerate(STACK):
+        ry = y + 110 + i * rows_h
+        c = COL[color]
+        body += (f'<text class="ps" x="{x + 30}" y="{ry + 30}" font-size="12" fill="{INK}">{label}</text>'
+                 f'<text class="vt" x="{x + 220}" y="{ry + 32}" font-size="30" fill="{INK}">{escape(items)}</text>'
+                 f'<rect x="{x + 30}" y="{ry + 44}" width="{ww - 190}" height="24" fill="#fffdf6" stroke="{INK}" stroke-width="2"/>')
+        blocks = 46
+        bw = (ww - 196) / blocks
+        body += f'<g class="seg" style="animation-delay:{0.2 + i * 0.35:.2f}s">' + "".join(
+            f'<rect x="{x + 33 + k * bw:.1f}" y="{ry + 47}" width="{bw - 3:.1f}" height="18" fill="{c}"/>' for k in range(blocks)) + "</g>"
+        body += f'<text class="ps ok" style="animation-delay:{1.0 + i * 0.35:.2f}s" x="{x + ww - 140}" y="{ry + 63}" font-size="14" fill="{INK}">[ OK ]</text>'
+    style = WIN_POP + """
+.seg{transform-box:fill-box;transform-origin:left;animation:fill .9s steps(23) backwards;}
+@keyframes fill{from{transform:scaleX(0)}}
+.ok{animation:fade .2s backwards;}@keyframes fade{from{opacity:0}}
 """
-    inner = f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="16" fill="{PANEL}" stroke="{LINE}" stroke-width="2"/>' + "".join(rows)
-    write("stack.svg", svg(w, h, inner, style))
+    write("stack.svg", svg(w, h, desktop(w, h) + window(x, y, ww, wh, "SETUP.EXE", "teal", body), style))
 
 
-# ---------------------------------------------------------------- STATS
+# ================================================================ STATS
 def gql(query, variables):
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
@@ -399,11 +465,10 @@ def gql(query, variables):
 
 def fetch_stats():
     q = """query($u:String!){user(login:$u){
-      followers{totalCount}
-      contributionsCollection{totalCommitContributions totalPullRequestContributions
+      contributionsCollection{totalCommitContributions
         contributionCalendar{totalContributions weeks{contributionDays{contributionCount date}}}}
       repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){totalCount nodes{
-        stargazerCount languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}"""
+        languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}"""
     u = gql(q, {"u": USER})["user"]
     cal = u["contributionsCollection"]["contributionCalendar"]
     days = [d for wk in cal["weeks"] for d in wk["contributionDays"]]
@@ -413,142 +478,191 @@ def fetch_stats():
             n = e["node"]["name"]
             if n in ("Jupyter Notebook", "HTML", "CSS"):
                 continue
-            langs.setdefault(n, [0, e["node"]["color"] or MUTED])
+            langs.setdefault(n, [0, e["node"]["color"] or "#888888"])
             langs[n][0] += e["size"]
-    # streaks
-    today = date.today()
-    counts = {d["date"]: d["contributionCount"] for d in days}
-    cur, d = 0, today
-    if counts.get(d.isoformat(), 0) == 0:
-        d -= timedelta(days=1)
-    while counts.get(d.isoformat(), 0) > 0:
-        cur += 1
-        d -= timedelta(days=1)
     best = run = 0
-    for day in days:
-        run = run + 1 if day["contributionCount"] > 0 else 0
+    for d in days:
+        run = run + 1 if d["contributionCount"] > 0 else 0
         best = max(best, run)
+    weeks = [sum(x["contributionCount"] for x in wk["contributionDays"]) for wk in cal["weeks"]]
     return {
         "total": cal["totalContributions"],
         "commits": u["contributionsCollection"]["totalCommitContributions"],
-        "prs": u["contributionsCollection"]["totalPullRequestContributions"],
-        "repos": u["repositories"]["totalCount"],
-        "stars": sum(r["stargazerCount"] for r in u["repositories"]["nodes"]),
-        "followers": u["followers"]["totalCount"],
-        "weeks": [sum(x["contributionCount"] for x in wk["contributionDays"]) for wk in cal["weeks"]],
-        "langs": sorted(langs.items(), key=lambda kv: -kv[1][0])[:6],
-        "streak": cur,
-        "active": sum(1 for x in days if x["contributionCount"] > 0),
-        "best_week": max(sum(x["contributionCount"] for x in wk["contributionDays"]) for wk in cal["weeks"]),
+        "active": sum(1 for d in days if d["contributionCount"] > 0),
         "best": best,
+        "best_week": max(weeks),
+        "repos": u["repositories"]["totalCount"],
+        "weeks": weeks[-52:],
+        "langs": sorted(langs.items(), key=lambda kv: -kv[1][0])[:5],
     }
 
 
 def stats_svg(s):
-    w, h = 1280, 520
-    tiles = [
-        ("CONTRIBUTIONS / YR", s["total"], CYAN),
-        ("COMMITS / YR", s["commits"], VIOLET),
-        ("ACTIVE DAYS / YR", s["active"], MAGENTA),
-        ("LONGEST STREAK", f'{s["best"]}d', GREEN),
-        ("PUBLIC REPOS", s["repos"], "#ffb020"),
-        ("BEST WEEK", s["best_week"], "#4da3ff"),
-    ]
-    tw = (w - 2 - 34 * 2 - 5 * 16) / 6
-    parts = []
-    for i, (label, val, c) in enumerate(tiles):
-        x = 34 + i * (tw + 16)
-        parts.append(
-            f'<g class="tile" style="animation-delay:{i * 0.12:.2f}s">'
-            f'<rect x="{x:.1f}" y="34" width="{tw:.1f}" height="112" rx="12" fill="#0f0f22" stroke="{LINE}"/>'
-            f'<rect x="{x:.1f}" y="34" width="4" height="112" rx="2" fill="{c}"/>'
-            f'<text x="{x + 22:.1f}" y="98" font-size="40" font-weight="800" fill="{TEXT}">{val}</text>'
-            f'<text x="{x + 22:.1f}" y="128" font-size="12" letter-spacing="1.5" fill="{MUTED}">{label}</text></g>'
-        )
-    # weekly bars
-    weeks = s["weeks"][-52:]
+    w, h = 1280, 600
+    x, y, ww, wh = 26, 24, w - 60, h - 52
+    names = ["Processes", "Performance", "Languages"]
+    tabs, tx = "", x + 20
+    for i, t in enumerate(names):
+        sel = i == 1
+        tw = len(t) * 26 * VT_W + 30
+        tabs += (f'<rect x="{tx}" y="{y + 52 - (4 if sel else 0)}" width="{tw}" height="{34 + (4 if sel else 0)}" fill="{"#fffdf6" if sel else CREAM_D}" stroke="{INK}" stroke-width="2"/>'
+                 f'<text class="vt" x="{tx + 15}" y="{y + 78}" font-size="26" fill="{INK}">{t}</text>')
+        tx += tw + 6
+    gx, gy, gw, gh = x + 20, y + 100, 760, 300
+    weeks = s["weeks"]
     mx = max(weeks) or 1
-    cx0, cy0, cw, ch = 34, 196, 760, 270
-    bw = cw / len(weeks)
-    parts.append(f'<text x="{cx0}" y="{cy0 - 12}" font-size="14" letter-spacing="2" fill="{MUTED}">CONTRIBUTIONS · LAST 52 WEEKS</text>')
-    for g in range(4):
-        gy = cy0 + ch - ch * g / 3
-        parts.append(f'<line x1="{cx0}" x2="{cx0 + cw}" y1="{gy:.1f}" y2="{gy:.1f}" stroke="{LINE}"/>')
-    for i, v in enumerate(weeks):
-        bh = max(2, ch * v / mx)
-        x = cx0 + i * bw
-        parts.append(
-            f'<rect class="bar" style="animation-delay:{0.4 + i * 0.025:.3f}s" x="{x + 1.5:.1f}" y="{cy0 + ch - bh:.1f}" '
-            f'width="{bw - 3:.1f}" height="{bh:.1f}" rx="2" fill="url(#bg)"/>'
-        )
-    # languages
-    lx, ly = 840, 196
-    parts.append(f'<text x="{lx}" y="{ly - 12}" font-size="14" letter-spacing="2" fill="{MUTED}">LANGUAGES · BY CODE SIZE</text>')
-    total = sum(v[0] for _, v in s["langs"]) or 1
-    for i, (name, (size, color)) in enumerate(s["langs"]):
-        y = ly + 14 + i * 44
-        pct = size / total
-        parts.append(
-            f'<text x="{lx}" y="{y + 4}" font-size="15" fill="{TEXT}">{escape(name)}</text>'
-            f'<text x="{w - 36}" y="{y + 4}" font-size="14" text-anchor="end" fill="{MUTED}">{pct * 100:.1f}%</text>'
-            f'<rect x="{lx}" y="{y + 14}" width="{w - 36 - lx}" height="8" rx="4" fill="#15152b"/>'
-            f'<rect class="lang" style="animation-delay:{0.6 + i * 0.15:.2f}s" x="{lx}" y="{y + 14}" '
-            f'width="{max(6, (w - 36 - lx) * pct):.1f}" height="8" rx="4" fill="{color}"/>'
-        )
-    parts.append(f'<text x="{w - 36}" y="{h - 18}" font-size="12" text-anchor="end" fill="{MUTED}">live from the GitHub API · updated {date.today().isoformat()}</text>')
-    style = """
-.tile{opacity:0;animation:up .5s ease-out forwards;}
-@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.bar{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .6s ease-out forwards;}
-@keyframes grow{to{transform:scaleY(1)}}
-.lang{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:grx .9s ease-out forwards;}
-@keyframes grx{to{transform:scaleX(1)}}
-"""
-    inner = f"""
-<defs><linearGradient id="bg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{VIOLET}"/><stop offset="1" stop-color="{CYAN}"/></linearGradient></defs>
-<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="16" fill="{PANEL}" stroke="{LINE}" stroke-width="2"/>
-{''.join(parts)}
-"""
-    write("stats.svg", svg(w, h, inner, style))
-
-
-# --------------------------------------------------------------- FOOTER
-def footer():
-    w, h = 1280, 200
-    msg = "END OF TRANSMISSION"
-    letters = "".join(
-        f'<tspan class="l" style="animation-delay:{i * 0.06:.2f}s">{ch if ch != " " else "&#160;"}</tspan>'
-        for i, ch in enumerate(msg)
+    grid = "".join(f'<line x1="{gx + k * gw / 13:.1f}" x2="{gx + k * gw / 13:.1f}" y1="{gy}" y2="{gy + gh}" stroke="#123a22"/>' for k in range(1, 13))
+    grid += "".join(f'<line x1="{gx}" x2="{gx + gw}" y1="{gy + k * gh / 6:.1f}" y2="{gy + k * gh / 6:.1f}" stroke="#123a22"/>' for k in range(1, 6))
+    pts = [(gx + 10 + i * (gw - 20) / (len(weeks) - 1), gy + gh - 16 - (gh - 70) * v / mx) for i, v in enumerate(weeks)]
+    line = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+    area = f"{gx + 10},{gy + gh - 2} " + line + f" {gx + gw - 10},{gy + gh - 2}"
+    length = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+    graph = (
+        f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" fill="{SCREEN}" stroke="{INK}" stroke-width="3"/>{grid}'
+        f'<polygon class="area" points="{area}" fill="{PHOS}" opacity=".14"/>'
+        f'<polyline class="trace" points="{line}" stroke="{PHOS}" stroke-width="3" stroke-linejoin="round" style="stroke-dasharray:{length:.0f};"/>'
+        f'<text class="vt" x="{gx + 16}" y="{gy + 32}" font-size="24" fill="{PHOS}">CONTRIBUTIONS / WEEK  (last 52)</text>'
+        f'<text class="vt" x="{gx + gw - 16}" y="{gy + 32}" font-size="24" fill="{PHOS}" text-anchor="end">peak {mx}</text>'
     )
-    style = f"""
-.l{{fill:{TEXT};animation:flick 4s infinite;}}
-@keyframes flick{{0%,100%{{fill:{TEXT}}}3%{{fill:{CYAN}}}6%{{fill:{TEXT}}}}}
-.wave{{stroke:url(#wg);stroke-width:2;fill:none;stroke-dasharray:8 6;animation:mv 2s linear infinite;}}
-@keyframes mv{{to{{stroke-dashoffset:-28}}}}
+    tiles = [("CONTRIBS/YR", s["total"]), ("COMMITS/YR", s["commits"]), ("ACTIVE DAYS", s["active"]),
+             ("BEST STREAK", f'{s["best"]}d'), ("BEST WEEK", s["best_week"]), ("PUBLIC REPOS", s["repos"])]
+    tx0, ty0 = gx + gw + 24, gy
+    tw_, th_ = (ww - (tx0 - x) - 20 - 16) / 2, 88
+    panels = ""
+    for i, (lab, val) in enumerate(tiles):
+        px_ = tx0 + (i % 2) * (tw_ + 16)
+        py_ = ty0 + (i // 2) * (th_ + 18)
+        c = list(COL.values())[i]
+        panels += (f'<g class="tile" style="animation-delay:{0.3 + i * 0.1:.2f}s">'
+                   f'<rect x="{px_:.0f}" y="{py_}" width="{tw_:.0f}" height="{th_}" fill="#fffdf6" stroke="{INK}" stroke-width="3"/>'
+                   f'<rect x="{px_:.0f}" y="{py_}" width="10" height="{th_}" fill="{c}" stroke="{INK}" stroke-width="3"/>'
+                   f'<text class="ps" x="{px_ + 24:.0f}" y="{py_ + 46}" font-size="24" fill="{INK}">{val}</text>'
+                   f'<text class="vt" x="{px_ + 24:.0f}" y="{py_ + 74}" font-size="21" fill="#5b5446">{lab}</text></g>')
+    ly = gy + gh + 34
+    langs = s["langs"]
+    tot = sum(v[0] for _, v in langs) or 1
+    bx, bwid = gx, ww - 40
+    lang_ui = (f'<text class="ps" x="{gx}" y="{ly + 4}" font-size="11" fill="{INK}">MEMORY BY LANGUAGE</text>'
+               f'<rect x="{bx}" y="{ly + 16}" width="{bwid}" height="34" fill="#fffdf6" stroke="{INK}" stroke-width="3"/>')
+    cx_, legend_x = bx + 3, gx
+    for i, (n, (sz, col)) in enumerate(langs):
+        seg = (bwid - 6) * sz / tot
+        lang_ui += f'<rect class="mem" style="animation-delay:{0.6 + i * 0.12:.2f}s" x="{cx_:.1f}" y="{ly + 19}" width="{max(3, seg):.1f}" height="28" fill="{col}" stroke="{INK}" stroke-width="1.5"/>'
+        cx_ += seg
+        lbl = f"{n} {sz / tot * 100:.0f}%"
+        lang_ui += (f'<rect x="{legend_x:.0f}" y="{ly + 64}" width="16" height="16" fill="{col}" stroke="{INK}" stroke-width="2"/>'
+                    f'<text class="vt" x="{legend_x + 24:.0f}" y="{ly + 79}" font-size="24" fill="{INK}">{escape(lbl)}</text>')
+        legend_x += 24 + len(lbl) * 24 * VT_W + 34
+    lang_ui += f'<text class="vt" x="{x + ww - 20}" y="{ly + 79}" font-size="20" fill="#5b5446" text-anchor="end">live from GitHub API, {date.today().isoformat()}</text>'
+    style = WIN_POP + f"""
+.trace{{animation:draw 2.2s .3s ease-out backwards;}}
+@keyframes draw{{from{{stroke-dashoffset:{length:.0f}}}}}
+.area{{animation:fade 1s 1.6s backwards;}}@keyframes fade{{from{{opacity:0}}}}
+.tile{{animation:fade .3s backwards;}}
+.mem{{transform-box:fill-box;transform-origin:left;animation:grow .5s backwards;}}@keyframes grow{{from{{transform:scaleX(0)}}}}
 """
-    pts = " ".join(f"{x},{140 + 16 * __import__('math').sin(x / 38)}" for x in range(0, w + 1, 8))
-    inner = f"""
-<defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="{CYAN}"/><stop offset=".5" stop-color="{MAGENTA}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient></defs>
-<text x="640" y="70" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="8">{letters}</text>
-<text x="640" y="104" text-anchor="middle" font-size="14" fill="{MUTED}">every pixel on this page is hand-built SVG — no templates</text>
-<polyline class="wave" points="{pts}"/>
+    write("stats.svg", svg(w, h, desktop(w, h) + window(x, y, ww, wh, "TASK_MANAGER.EXE", "green", tabs + graph + panels + lang_ui), style))
+
+
+# ============================================================== CONTACT
+def contact():
+    w, h = 1280, 400
+    x, y, ww, wh = 26, 24, w - 60, h - 52
+    body = ""
+    for i, (k, v) in enumerate([("To:", "pavan"), ("From:", "you"), ("Subject:", "let's build something")]):
+        fy = y + 60 + i * 50
+        body += (f'<text class="vt" x="{x + 30}" y="{fy + 28}" font-size="28" fill="{INK}">{k}</text>'
+                 f'<rect x="{x + 150}" y="{fy}" width="{ww - 180}" height="38" fill="#fffdf6" stroke="{INK}" stroke-width="2"/>'
+                 f'<text class="vt" x="{x + 164}" y="{fy + 28}" font-size="28" fill="{INK}">{escape(v)}</text>')
+    msg = "Working on RAG, agents, or a backend that needs to scale? I'm always up for interesting problems and good people. Hit a button below."
+    lines = wrap(msg, ww - 70, 30)
+    for j, ln in enumerate(lines):
+        body += f'<text class="vt" x="{x + 30}" y="{y + 250 + j * 32}" font-size="30" fill="{INK}">{escape(ln)}</text>'
+    body += f'<rect class="blink" x="{x + 30 + len(lines[-1]) * 30 * VT_W + 6}" y="{y + 250 + (len(lines) - 1) * 32 - 24}" width="12" height="28" fill="{INK}"/>'
+    write("contact.svg", svg(w, h, desktop(w, h) + window(x, y, ww, wh, "NEW_MESSAGE.EML", "blue", body), WIN_POP))
+    for label, _ in LINKS:
+        bw = max(200, len(label) * 13 + 60)
+        write(f"link-{label.lower()}.svg", svg(bw, 64, button(2, 2, bw - 10, 54, label, COL["yellow"], 13)))
+
+
+# =============================================================== FOOTER
+def footer():
+    w, h = 1280, 230
+    inner = (
+        f'<rect width="{w}" height="{h}" rx="14" fill="{SCREEN}"/>'
+        f'<text class="ps" x="{w / 2}" y="96" text-anchor="middle" font-size="22" fill="{COL["orange"]}">It\'s now safe to close this tab.</text>'
+        f'<text class="vt" x="{w / 2}" y="146" text-anchor="middle" font-size="30" fill="{PHOS}">PAVAN.OS {date.today():%Y} :: every pixel here is hand-built SVG</text>'
+        f'<text class="vt blink" x="{w / 2}" y="190" text-anchor="middle" font-size="26" fill="#d6ffe6">[ click to reboot ]</text>'
+    )
+    write("footer.svg", svg(w, h, inner))
+
+
+# =============================================================== README
+def readme():
+    def img(src, alt, size='width="100%"'):
+        return f'<img src="assets/{src}" {size} alt="{escape(alt, {chr(34): "&quot;"})}" />'
+
+    nav_row = "\n".join(f'  <a href="#{a}">{img(f"nav-{l.lower()}.svg", l, chr(119) + "idth=" + chr(34) + "15.5%" + chr(34))}</a>' for l, a, _, _ in NAV)
+    work = "\n".join(
+        f'  <a href="https://github.com/{USER}/{repo}">{img(f"project-{i + 1}.svg", f"{title}: {desc}", chr(119) + "idth=" + chr(34) + "49%" + chr(34))}</a>'
+        for i, (repo, _, title, _, desc, _, _) in enumerate(PROJECTS))
+    links = "\n".join(f'  <a href="{url}">{img(f"link-{l.lower()}.svg", l, "height=" + chr(34) + "52" + chr(34))}</a>' for l, url in LINKS)
+    md = f"""<!-- Generated by scripts/build.py. Edit that file, not this one. -->
+<a id="top"></a>
+<p align="center">
+  {img("hero.svg", f"PAVAN.OS desktop. {NAME}: {ROLE}. {TAGLINE}.")}
+</p>
+
+<p align="center">
+{nav_row}
+</p>
+
+<a id="about"></a>
+<p align="center">
+  {img("about.svg", "about.txt: I like the unglamorous part of AI: retrieval that is right, evals on every commit, backends that don't fall over.")}
+</p>
+
+<a id="work"></a>
+<p align="center">
+{work}
+</p>
+
+<a id="stack"></a>
+<p align="center">
+  {img("stack.svg", "Stack. " + " ".join(f"{l}: {i}." for l, _, i in STACK))}
+</p>
+
+<a id="stats"></a>
+<p align="center">
+  {img("stats.svg", "Live GitHub stats")}
+</p>
+
+<a id="contact"></a>
+<p align="center">
+  {img("contact.svg", "Contact")}
+</p>
+
+<p align="center">
+{links}
+</p>
+
+<p align="center">
+  <a href="#top">{img("footer.svg", "It's now safe to close this tab. Click to reboot (back to top).")}</a>
+</p>
 """
-    write("footer.svg", svg(w, h, inner, style))
+    with open(README, "w", encoding="utf-8") as f:
+        f.write(md)
 
 
 def main():
     hero()
     nav()
-    section("01", "ABOUT", "who's behind the commits")
-    section("02", "SERVICES", "what I actually build")
-    section("03", "SELECTED WORK", "things that run, not things that demo")
-    section("04", "STACK", "tools I reach for")
-    section("05", "SIGNAL", "live numbers, regenerated daily")
     about()
-    services()
     project_cards()
     stack()
+    contact()
     footer()
+    readme()
     try:
         stats_svg(fetch_stats())
     except Exception as e:  # keep the last good stats.svg if the API fails
