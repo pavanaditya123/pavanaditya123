@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" fill="none">
+<style>
+text{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace;}
+.sans{font-family:'Inter','Segoe UI',Helvetica,Arial,sans-serif;}
+
+.orb{transform-box:view-box;animation:orbit 3s linear infinite;}
+@keyframes orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.led{animation:blink 1.4s infinite;}
+@keyframes blink{50%{opacity:.15}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.4}}
+
+</style>
+
+<g>
+<rect x="1" y="1" width="404" height="298" rx="16" fill="#0c0c18" stroke="#1c1c33" stroke-width="2"/>
+<rect x="1" y="1" width="404" height="4" rx="2" fill="#00f7ff"/>
+<circle cx="53" cy="70" r="22" stroke="#00f7ff" stroke-width="2"/><circle class="orb" style="transform-origin:53px 70px" cx="53" cy="48" r="5" fill="#00f7ff"/><circle cx="53" cy="70" r="7" fill="#00f7ff"/>
+<text x="29" y="132" font-size="20" font-weight="800" letter-spacing="2" fill="#e8e8f2">AI + RAG SYSTEMS</text>
+<text x="29" y="168" font-size="16" fill="#8a8aa8" class="sans">Hybrid retrieval, safety routing, cited</text><text x="29" y="194" font-size="16" fill="#8a8aa8" class="sans">answers, and evals wired into CI so</text><text x="29" y="220" font-size="16" fill="#8a8aa8" class="sans">quality never silently drops.</text>
+</g>
+<g>
+<rect x="439" y="1" width="404" height="298" rx="16" fill="#0c0c18" stroke="#1c1c33" stroke-width="2"/>
+<rect x="439" y="1" width="404" height="4" rx="2" fill="#8b5cf6"/>
+<rect x="467" y="48" width="48" height="11" rx="3" stroke="#8b5cf6" stroke-width="2"/><circle class="led" style="animation-delay:0.0s" cx="507" cy="53.5" r="2.5" fill="#39d353"/><rect x="467" y="64" width="48" height="11" rx="3" stroke="#8b5cf6" stroke-width="2"/><circle class="led" style="animation-delay:0.3s" cx="507" cy="69.5" r="2.5" fill="#39d353"/><rect x="467" y="80" width="48" height="11" rx="3" stroke="#8b5cf6" stroke-width="2"/><circle class="led" style="animation-delay:0.6s" cx="507" cy="85.5" r="2.5" fill="#39d353"/>
+<text x="467" y="132" font-size="20" font-weight="800" letter-spacing="2" fill="#e8e8f2">BACKEND ENGINEERING</text>
+<text x="467" y="168" font-size="16" fill="#8a8aa8" class="sans">APIs in Node, TypeScript and Go with</text><text x="467" y="194" font-size="16" fill="#8a8aa8" class="sans">retries, health checks, metrics and</text><text x="467" y="220" font-size="16" fill="#8a8aa8" class="sans">graceful shutdown.</text>
+</g>
+<g>
+<rect x="877" y="1" width="404" height="298" rx="16" fill="#0c0c18" stroke="#1c1c33" stroke-width="2"/>
+<rect x="877" y="1" width="404" height="4" rx="2" fill="#ff2bd6"/>
+<path d="M907 88 L929 48 L951 88 Z" stroke="#ff2bd6" stroke-width="2"/><circle class="pulse" cx="929" cy="74" r="6" fill="#ff2bd6"/>
+<text x="905" y="132" font-size="20" font-weight="800" letter-spacing="2" fill="#e8e8f2">AGENTS + AUTOMATION</text>
+<text x="905" y="168" font-size="16" fill="#8a8aa8" class="sans">Agentic document intelligence and AIOps</text><text x="905" y="194" font-size="16" fill="#8a8aa8" class="sans">triage: LLMs that do real work, not</text><text x="905" y="220" font-size="16" fill="#8a8aa8" class="sans">demos.</text>
+</g>
+</svg>

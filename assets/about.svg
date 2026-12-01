@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img" fill="none">
+<style>
+text{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace;}
+.sans{font-family:'Inter','Segoe UI',Helvetica,Arial,sans-serif;}
+
+.r{opacity:0;animation:in .35s ease-out forwards;}
+@keyframes in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.cur{fill:#00f7ff;animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0}}
+
+</style>
+
+<rect x="1" y="1" width="1278" height="428" rx="16" fill="#0c0c18" stroke="#1c1c33" stroke-width="2"/>
+<rect x="1" y="1" width="1278" height="44" rx="16" fill="#11112a"/>
+<rect x="1" y="30" width="1278" height="15" fill="#11112a"/>
+<circle cx="30" cy="23" r="7" fill="#ff5f57"/><circle cx="54" cy="23" r="7" fill="#febc2e"/><circle cx="78" cy="23" r="7" fill="#28c840"/>
+<text x="640.0" y="28" text-anchor="middle" font-size="14" fill="#8a8aa8">~/about — zsh</text>
+<text class="r" x="40" y="84" font-size="19" style="animation-delay:0.35s"><tspan fill="#39d353">pavan@prod</tspan><tspan fill="#8a8aa8">:~</tspan><tspan fill="#e8e8f2">$&#160;</tspan><tspan fill="#00f7ff">whoami</tspan></text><text class="r" x="40" y="118" font-size="19" style="animation-delay:0.80s"><tspan fill="#e8e8f2">pavan aditya / ai engineer + backend engineer</tspan></text><text class="r" x="40" y="152" font-size="19" style="animation-delay:1.25s"><tspan fill="#39d353">pavan@prod</tspan><tspan fill="#8a8aa8">:~</tspan><tspan fill="#e8e8f2">$&#160;</tspan><tspan fill="#00f7ff">cat focus.txt</tspan></text><text class="r" x="40" y="186" font-size="19" style="animation-delay:1.70s"><tspan fill="#e8e8f2">retrieval that is actually right. evals on every commit.</tspan></text><text class="r" x="40" y="220" font-size="19" style="animation-delay:2.15s"><tspan fill="#e8e8f2">backends that don't fall over at 3am.</tspan></text><text class="r" x="40" y="254" font-size="19" style="animation-delay:2.60s"><tspan fill="#39d353">pavan@prod</tspan><tspan fill="#8a8aa8">:~</tspan><tspan fill="#e8e8f2">$&#160;</tspan><tspan fill="#00f7ff">ls ./shipping</tspan></text><text class="r" x="40" y="288" font-size="19" style="animation-delay:3.05s"><tspan fill="#39d353">healthcare-rag/   edgeproxy/   interviewhub/   aiops-triage/</tspan></text><text class="r" x="40" y="322" font-size="19" style="animation-delay:3.50s"><tspan fill="#39d353">pavan@prod</tspan><tspan fill="#8a8aa8">:~</tspan><tspan fill="#e8e8f2">$&#160;</tspan><tspan fill="#00f7ff">echo $STATUS</tspan></text><text class="r" x="40" y="356" font-size="19" style="animation-delay:3.95s"><tspan fill="#ff2bd6">open to interesting problems and good people</tspan></text>
+<text class="r" x="40" y="390" font-size="19" style="animation-delay:4.40s"><tspan fill="#39d353">pavan@prod</tspan><tspan fill="#8a8aa8">:~</tspan><tspan fill="#e8e8f2">$&#160;</tspan></text>
+<rect class="cur" x="215" y="373" width="11" height="21"/>
+
+</svg>

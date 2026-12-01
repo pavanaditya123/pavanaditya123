@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="300" viewBox="0 0 620 300" role="img" fill="none">
+<style>
+text{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace;}
+.sans{font-family:'Inter','Segoe UI',Helvetica,Arial,sans-serif;}
+
+.edge{stroke:#ffb020;stroke-width:2;stroke-dasharray:120 1800;animation:trace 5s linear infinite;}
+@keyframes trace{to{stroke-dashoffset:-1920}}
+.arrow{animation:nudge 1.6s ease-in-out infinite;}
+@keyframes nudge{50%{transform:translateX(6px)}}
+
+</style>
+
+<defs><radialGradient id="gl" cx="1" cy="0" r="1"><stop offset="0" stop-color="#ffb020" stop-opacity=".18"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient></defs>
+<rect x="1" y="1" width="618" height="298" rx="18" fill="#0c0c18" stroke="#1c1c33" stroke-width="2"/>
+<rect x="1" y="1" width="618" height="298" rx="18" fill="url(#gl)"/>
+<rect class="edge" x="1" y="1" width="618" height="298" rx="18"/>
+<text x="34" y="58" font-size="15" fill="#ffb020" letter-spacing="2">PROJECT 05</text>
+<text x="586" y="58" font-size="13" fill="#8a8aa8" text-anchor="end">/aiops-incident-triage</text>
+<text x="34" y="106" font-size="32" font-weight="800" fill="#e8e8f2" class="sans">AIOps Incident Triage</text>
+<text x="34" y="150" font-size="16" fill="#8a8aa8" class="sans">AI-powered incident triage that helps on-call engineers get</text><text x="34" y="176" font-size="16" fill="#8a8aa8" class="sans">from alert to root cause faster.</text>
+<rect x="34" y="226" width="74.4" height="28" rx="14" fill="#ffb020" fill-opacity=".12" stroke="#ffb020" stroke-opacity=".5"/><text x="71.2" y="245" text-anchor="middle" font-size="13" fill="#ffb020">Python</text><rect x="118.4" y="226" width="66.0" height="28" rx="14" fill="#ffb020" fill-opacity=".12" stroke="#ffb020" stroke-opacity=".5"/><text x="151.4" y="245" text-anchor="middle" font-size="13" fill="#ffb020">AIOps</text><rect x="194.4" y="226" width="49.2" height="28" rx="14" fill="#ffb020" fill-opacity=".12" stroke="#ffb020" stroke-opacity=".5"/><text x="219.0" y="245" text-anchor="middle" font-size="13" fill="#ffb020">LLM</text>
+<g class="arrow"><text x="586" y="246" text-anchor="end" font-size="15" fill="#ffb020" font-weight="700">OPEN &#8594;</text></g>
+
+</svg>

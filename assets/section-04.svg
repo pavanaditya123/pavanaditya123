@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="110" viewBox="0 0 1280 110" role="img" fill="none">
+<style>
+text{font-family:'JetBrains Mono','Fira Code','SFMono-Regular',Consolas,'Liberation Mono',monospace;}
+.sans{font-family:'Inter','Segoe UI',Helvetica,Arial,sans-serif;}
+
+.ln{stroke:url(#lg);stroke-width:2;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 2.2s ease-out forwards;}
+@keyframes draw{to{stroke-dashoffset:0}}
+.n{fill:#ff2bd6;font-size:20px;}
+.t{fill:#e8e8f2;font-size:40px;font-weight:800;letter-spacing:4px;}
+.s{fill:#8a8aa8;font-size:16px;}
+
+</style>
+
+<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#00f7ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2bd6" stop-opacity="0"/></linearGradient></defs>
+<text class="n" x="8" y="40">04 //</text>
+<text class="t" x="80" y="46">STACK</text>
+<text class="s" x="80" y="78">tools I reach for</text>
+<line class="ln" x1="8" x2="1272" y1="100" y2="100"/>
+
+</svg>
