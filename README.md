@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/pavanaditya123">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=2800&pause=700&color=00F7FF&center=true&vCenter=true&multiline=false&width=700&lines=%F0%9F%A4%96+Building+production+RAG+systems;%E2%9A%A1+Load+balancers+in+Go+for+fun;%F0%9F%A7%A0+Agents+that+actually+ship;%F0%9F%9A%97+Teaching+cars+to+ask+for+help;%F0%9F%94%A5+Shipping+%3E+Talking" alt="Typing SVG"/>
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=2800&pause=700&color=00F7FF&center=true&vCenter=true&multiline=false&width=700&lines=%F0%9F%A4%96+Building+production+RAG+systems;%E2%9A%A1+Load+balancers+in+Go+for+fun;%F0%9F%A7%A0+Agents+that+actually+ship;%F0%9F%94%A5+Shipping+%3E+Talking" alt="Typing SVG"/>
   </a>
 </p>
 
@@ -44,7 +44,6 @@ class PavanAditya:
   <img src="https://img.shields.io/badge/RAG-Hybrid%20Retrieval-00F7FF?style=flat-square&labelColor=0f0c29" />
   <img src="https://img.shields.io/badge/LLM-Agents-a855f7?style=flat-square&labelColor=0f0c29" />
   <img src="https://img.shields.io/badge/Evals-in%20CI-39d353?style=flat-square&labelColor=0f0c29" />
-  <img src="https://img.shields.io/badge/OpenCV-Vision-ff4d6d?style=flat-square&labelColor=0f0c29&logo=opencv" />
   <img src="https://img.shields.io/badge/Observability-Prometheus-e6522c?style=flat-square&labelColor=0f0c29&logo=prometheus" />
 </p>
 
@@ -74,10 +73,10 @@ Production-style **L7 load balancer in Go** — health checks, retries, consiste
 <tr>
 <td width="50%" valign="top">
 
-### 🚗 [vision-lane-car](https://github.com/pavanaditya123/vision-lane-car)
-Simulated self-driving car that **asks for help when blind**, learns from one click, and remembers per light level.
+### 📈 [Operational-Risk-Insights-AI](https://github.com/pavanaditya123/Operational-Risk-Insights-AI)
+Scalable keyword extraction and **semantic chunking** over 10,000+ pipelines, used in a production system.
 
-`Python` `OpenCV` `CV`
+`Python` `NLP` `Production`
 
 </td>
 <td width="50%" valign="top">
