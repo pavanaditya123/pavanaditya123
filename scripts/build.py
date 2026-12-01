@@ -53,10 +53,10 @@ PROJECTS = [
      "Turns Prometheus alert storms into real incidents. In a live outage drill: 11 alerts in, 2 incidents out.",
      ["PYTHON", "AIOPS", "LLM"], "alarm"),
     ("Operational-Risk-Insights-AI", "risk_insights.exe", "Risk Insights", "green",
-     "Keyword extraction and semantic chunking over 10,000+ pipelines, used in a production system.",
-     ["PYTHON", "NLP", "PROD"], "chart"),
+     "Mines drilling reports for recurring issues, then an LLM scores each one into a ranked risk list, behind strict guardrails.",
+     ["PYTHON", "SPACY", "LLM"], "chart"),
     ("LeetcodeBackend", "leetcode_api.exe", "LeetcodeBackend", "yellow",
-     "Scalable backend for a coding-practice platform, built in TypeScript.",
+     "Problem Service for a LeetCode-style platform: Mongo model with query-shaped indexes, request tracing, structured logs.",
      ["TS", "NODE", "API"], "code"),
 ]
 

@@ -28,8 +28,8 @@
   <a href="https://github.com/pavanaditya123/edgeproxy"><img src="assets/project-2.svg?v=77e89fc954" width="49%" alt="EdgeProxy: Production-style Layer-7 load balancer in Go: health checks, retries, consistent hashing, Prometheus metrics." /></a>
   <a href="https://github.com/pavanaditya123/Interview_platform"><img src="assets/project-3.svg?v=eb48c47946" width="49%" alt="InterviewHub: Real-time coding interviews: HD video, live code sync, in-browser judge, AI interview reports and mock interviews." /></a>
   <a href="https://github.com/pavanaditya123/aiops-incident-triage"><img src="assets/project-4.svg?v=4f24bdc1f6" width="49%" alt="AIOps Triage: Turns Prometheus alert storms into real incidents. In a live outage drill: 11 alerts in, 2 incidents out." /></a>
-  <a href="https://github.com/pavanaditya123/Operational-Risk-Insights-AI"><img src="assets/project-5.svg?v=e712c476c3" width="49%" alt="Risk Insights: Keyword extraction and semantic chunking over 10,000+ pipelines, used in a production system." /></a>
-  <a href="https://github.com/pavanaditya123/LeetcodeBackend"><img src="assets/project-6.svg?v=fa05709dd9" width="49%" alt="LeetcodeBackend: Scalable backend for a coding-practice platform, built in TypeScript." /></a>
+  <a href="https://github.com/pavanaditya123/Operational-Risk-Insights-AI"><img src="assets/project-5.svg?v=e780ad4c45" width="49%" alt="Risk Insights: Mines drilling reports for recurring issues, then an LLM scores each one into a ranked risk list, behind strict guardrails." /></a>
+  <a href="https://github.com/pavanaditya123/LeetcodeBackend"><img src="assets/project-6.svg?v=13b7431ac5" width="49%" alt="LeetcodeBackend: Problem Service for a LeetCode-style platform: Mongo model with query-shaped indexes, request tracing, structured logs." /></a>
 </p>
 
 <a id="stack"></a>
@@ -39,7 +39,7 @@
 
 <a id="stats"></a>
 <p align="center">
-  <img src="assets/stats.svg?v=0045a90521" width="100%" alt="Live GitHub stats" />
+  <img src="assets/stats.svg?v=ff933d99f1" width="100%" alt="Live GitHub stats" />
 </p>
 
 <a id="contact"></a>
