@@ -10,6 +10,7 @@ animations only run *from* a start state. Renderers that ignore CSS
 animation still show a complete page.
 """
 import base64
+import hashlib
 import json
 import math
 import os
@@ -600,7 +601,10 @@ def footer():
 # =============================================================== README
 def readme():
     def img(src, alt, size='width="100%"'):
-        return f'<img src="assets/{src}" {size} alt="{escape(alt, {chr(34): "&quot;"})}" />'
+        # content hash in the URL so GitHub's image cache refreshes on every change
+        with open(os.path.join(OUT, src), "rb") as fh:
+            v = hashlib.sha1(fh.read()).hexdigest()[:10]
+        return f'<img src="assets/{src}?v={v}" {size} alt="{escape(alt, {chr(34): "&quot;"})}" />'
 
     nav_row = "\n".join(f'  <a href="#{a}">{img(f"nav-{l.lower()}.svg", l, chr(119) + "idth=" + chr(34) + "15.5%" + chr(34))}</a>' for l, a, _, _ in NAV)
     work = "\n".join(
@@ -662,11 +666,11 @@ def main():
     stack()
     contact()
     footer()
-    readme()
     try:
         stats_svg(fetch_stats())
     except Exception as e:  # keep the last good stats.svg if the API fails
         print(f"stats skipped: {e}")
+    readme()
 
 
 if __name__ == "__main__":
