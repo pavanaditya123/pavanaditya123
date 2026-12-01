@@ -38,7 +38,7 @@
 <p align="center">
   I'm an engineer who likes the unglamorous part of AI: <b>retrieval that's actually right</b>,<br/>
   <b>evals that run on every commit</b>, and <b>backends that don't fall over at 3am</b>.<br/>
-  <i>Learn it. Build it. Ship it for others.</i>
+  <i>Build it. Ship it. Make it survive production.</i>
 </p>
 
 <p align="center">
@@ -110,10 +110,10 @@ AI-powered incident triage that helps on-call engineers get to the root cause fa
 </tr>
 <tr>
 <td width="50%" valign="top">
-<h3>🧠 AI Engineering From Scratch</h3>
-Learn it. Build it. Ship it for others. AI engineering from first principles.<br/><br/>
-<img src="https://img.shields.io/badge/Python-0f0c29?style=flat-square&logo=python" /> <img src="https://img.shields.io/badge/ML-0f0c29?style=flat-square" /> <img src="https://img.shields.io/badge/LLMs-0f0c29?style=flat-square" /><br/><br/>
-<a href="https://github.com/pavanaditya123/ai-engineering-from-scratch"><img src="https://img.shields.io/badge/View%20project%20%E2%86%92-00F7FF?style=for-the-badge" /></a>
+<h3>🎯 InterviewHub</h3>
+Real-time coding interview platform: <b>HD video, live code sync</b>, an in-browser judge, and <b>AI interview reports</b> plus mock interviews with an AI interviewer.<br/><br/>
+<img src="https://img.shields.io/badge/JavaScript-0f0c29?style=flat-square&logo=javascript" /> <img src="https://img.shields.io/badge/WebRTC-0f0c29?style=flat-square&logo=webrtc" /> <img src="https://img.shields.io/badge/AI-0f0c29?style=flat-square" /><br/><br/>
+<a href="https://github.com/pavanaditya123/Interview_platform"><img src="https://img.shields.io/badge/View%20project%20%E2%86%92-00F7FF?style=for-the-badge" /></a>
 </td>
 <td width="50%" valign="top">
 <h3>🧩 LeetcodeBackend</h3>
