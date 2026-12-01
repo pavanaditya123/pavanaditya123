@@ -26,6 +26,10 @@ TAGLINE = "I build AI systems that survive production"
 
 # Contact buttons. Add entries like ("LINKEDIN", "https://linkedin.com/in/you").
 LINKS = [
+    ("PORTFOLIO", "https://portfolio-mu-pearl-63.vercel.app/"),
+    ("LINKEDIN", "https://www.linkedin.com/in/pavan-aditya-75a8b8286"),
+    ("LEETCODE", "https://leetcode.com/u/Pavan200053/"),
+    ("EMAIL", "mailto:pavanadi88@gmail.com"),
     ("GITHUB", f"https://github.com/{USER}"),
 ]
 
@@ -570,7 +574,7 @@ def contact():
     w, h = 1280, 400
     x, y, ww, wh = 26, 24, w - 60, h - 52
     body = ""
-    for i, (k, v) in enumerate([("To:", "pavan"), ("From:", "you"), ("Subject:", "let's build something")]):
+    for i, (k, v) in enumerate([("To:", "pavanadi88@gmail.com"), ("From:", "you"), ("Subject:", "let's build something")]):
         fy = y + 60 + i * 50
         body += (f'<text class="vt" x="{x + 30}" y="{fy + 28}" font-size="28" fill="{INK}">{k}</text>'
                  f'<rect x="{x + 150}" y="{fy}" width="{ww - 180}" height="38" fill="#fffdf6" stroke="{INK}" stroke-width="2"/>'

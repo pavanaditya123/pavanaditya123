@@ -35,15 +35,19 @@
 
 <a id="stats"></a>
 <p align="center">
-  <img src="assets/stats.svg?v=0b0cdf4d17" width="100%" alt="Live GitHub stats" />
+  <img src="assets/stats.svg?v=539e3158d9" width="100%" alt="Live GitHub stats" />
 </p>
 
 <a id="contact"></a>
 <p align="center">
-  <img src="assets/contact.svg?v=a670c8e067" width="100%" alt="Contact" />
+  <img src="assets/contact.svg?v=f630ba26f3" width="100%" alt="Contact" />
 </p>
 
 <p align="center">
+  <a href="https://portfolio-mu-pearl-63.vercel.app/"><img src="assets/link-portfolio.svg?v=c8fc01c320" height="52" alt="PORTFOLIO" /></a>
+  <a href="https://www.linkedin.com/in/pavan-aditya-75a8b8286"><img src="assets/link-linkedin.svg?v=eee57c44a1" height="52" alt="LINKEDIN" /></a>
+  <a href="https://leetcode.com/u/Pavan200053/"><img src="assets/link-leetcode.svg?v=2d99149377" height="52" alt="LEETCODE" /></a>
+  <a href="mailto:pavanadi88@gmail.com"><img src="assets/link-email.svg?v=a4724db90f" height="52" alt="EMAIL" /></a>
   <a href="https://github.com/pavanaditya123"><img src="assets/link-github.svg?v=3473109235" height="52" alt="GITHUB" /></a>
 </p>
 
