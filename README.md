@@ -99,10 +99,10 @@ AI-powered incident triage for on-call engineers.
 </td>
 <td width="50%" valign="top">
 
-### 🎬 [streaming_backend_netflix](https://github.com/pavanaditya123/streaming_backend_netflix)
-Backend for a streaming platform.
+### 🧩 [LeetcodeBackend](https://github.com/pavanaditya123/LeetcodeBackend)
+Scalable backend for a coding-practice platform, built in **TypeScript**.
 
-`JavaScript` `Node.js` `Backend`
+`TypeScript` `Node.js` `Backend`
 
 </td>
 </tr>
