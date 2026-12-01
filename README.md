@@ -20,6 +20,10 @@
 
 <a id="work"></a>
 <p align="center">
+  <a href="https://github.com/pavanaditya123/streaming_backend_netflix"><img src="assets/featured.svg?v=b90d12cffc" width="100%" alt="Featured: FRAME: Streaming Platform. Netflix-style backend: 8 microservices behind an API gateway over Kafka, with Redis, Postgres, a billing saga, and Prometheus + Grafana. Grew out of a monolith that's still in the repo." /></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/pavanaditya123/healthcare-rag-assistant"><img src="assets/project-1.svg?v=b3dbeeae48" width="49%" alt="Healthcare RAG: RAG over NIH MedQuAD: hybrid retrieval, safety routing, cited answers, and evals that run in CI." /></a>
   <a href="https://github.com/pavanaditya123/edgeproxy"><img src="assets/project-2.svg?v=77e89fc954" width="49%" alt="EdgeProxy: Production-style Layer-7 load balancer in Go: health checks, retries, consistent hashing, Prometheus metrics." /></a>
   <a href="https://github.com/pavanaditya123/Interview_platform"><img src="assets/project-3.svg?v=eb48c47946" width="49%" alt="InterviewHub: Real-time coding interviews: HD video, live code sync, in-browser judge, AI interview reports and mock interviews." /></a>
@@ -35,7 +39,7 @@
 
 <a id="stats"></a>
 <p align="center">
-  <img src="assets/stats.svg?v=5fa5cb5a2b" width="100%" alt="Live GitHub stats" />
+  <img src="assets/stats.svg?v=5c320875d5" width="100%" alt="Live GitHub stats" />
 </p>
 
 <a id="contact"></a>

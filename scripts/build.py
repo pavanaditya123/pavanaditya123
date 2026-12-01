@@ -33,6 +33,11 @@ LINKS = [
     ("GITHUB", f"https://github.com/{USER}"),
 ]
 
+FEATURED = ("streaming_backend_netflix", "frame_streaming.exe", "FRAME: Streaming Platform", "pink",
+            "Netflix-style backend: 8 microservices behind an API gateway over Kafka, with Redis, "
+            "Postgres, a billing saga, and Prometheus + Grafana. Grew out of a monolith that's still in the repo.",
+            ["NODE.JS", "KAFKA", "REDIS", "POSTGRES"])
+
 PROJECTS = [
     # repo, window file name, title, colour key, description, tags, icon
     ("healthcare-rag-assistant", "medquad_rag.exe", "Healthcare RAG", "teal",
@@ -425,6 +430,64 @@ def project_cards():
         write(f"project-{i + 1}.svg", svg(w, h, desktop(w, h) + window(x, y, ww, wh, fname.upper(), color, body), style))
 
 
+
+# ============================================================= FEATURED
+def featured():
+    repo, fname, title, color, desc, tags = FEATURED
+    c = COL[color]
+    w, h = 1280, 470
+    x, y, ww, wh = 26, 24, w - 60, h - 52
+    body = (f'<rect x="{x + 22}" y="{y + 56}" width="150" height="30" fill="{COL["yellow"]}" stroke="{INK}" stroke-width="3"/>'
+            f'<text class="ps blink" x="{x + 97}" y="{y + 77}" text-anchor="middle" font-size="11" fill="{INK}">FEATURED</text>'
+            f'<text class="ps" x="{x + 22}" y="{y + 130}" font-size="24" fill="{INK}">{escape(title)}</text>'
+            f'<text class="vt" x="{x + 22}" y="{y + 162}" font-size="24" fill="#5b5446">/{escape(repo)}</text>')
+    for j, ln in enumerate(wrap(desc, 560, 27)):
+        body += f'<text class="vt" x="{x + 22}" y="{y + 206 + j * 29}" font-size="27" fill="{INK}">{escape(ln)}</text>'
+    tx = x + 22
+    for t in tags:
+        tw = len(t) * 9 + 22
+        body += (f'<rect x="{tx}" y="{y + wh - 58}" width="{tw}" height="30" fill="{c}" stroke="{INK}" stroke-width="2"/>'
+                 f'<text class="ps" x="{tx + tw / 2}" y="{y + wh - 38}" text-anchor="middle" font-size="9" fill="{INK}">{escape(t)}</text>')
+        tx += tw + 10
+    # architecture diagram on a screen
+    sx, sy, sw, sh = x + 640, y + 56, ww - 660, wh - 80
+    d = f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="{SCREEN}" stroke="{INK}" stroke-width="3"/>'
+    cx = sx + sw / 2
+
+    def box(bx, by, bw, label, col):
+        return (f'<rect x="{bx}" y="{by}" width="{bw}" height="34" fill="{SCREEN}" stroke="{col}" stroke-width="2"/>'
+                f'<text class="vt" x="{bx + bw / 2}" y="{by + 24}" text-anchor="middle" font-size="22" fill="{col}">{label}</text>')
+    d += box(cx - 60, sy + 18, 120, "client", "#d6ffe6")
+    d += box(cx - 90, sy + 82, 180, "api-gateway", PHOS)
+    row1 = ["users", "catalog", "playback"]
+    bw1 = (sw - 60) / 3
+    for i, n in enumerate(row1):
+        d += box(sx + 15 + i * (bw1 + 15), sy + 150, bw1, n, COL["teal"])
+    d += (f'<rect x="{sx + 15}" y="{sy + 218}" width="{sw - 30}" height="34" fill="{c}" stroke="{INK}" stroke-width="2"/>'
+          f'<text class="ps" x="{cx}" y="{sy + 240}" text-anchor="middle" font-size="12" fill="{INK}">KAFKA</text>')
+    row2 = ["history", "billing", "notify", "recs"]
+    bw2 = (sw - 75) / 4
+    for i, n in enumerate(row2):
+        d += box(sx + 15 + i * (bw2 + 15), sy + 284, bw2, n, COL["yellow"])
+    # wires + moving packets
+    wires = [(cx, sy + 52, cx, sy + 82)]
+    for i in range(3):
+        bx_ = sx + 15 + i * (bw1 + 15) + bw1 / 2
+        wires += [(cx, sy + 116, bx_, sy + 150), (bx_, sy + 184, bx_, sy + 218)]
+    for i in range(4):
+        bx_ = sx + 15 + i * (bw2 + 15) + bw2 / 2
+        wires.append((bx_, sy + 252, bx_, sy + 284))
+    for k, (x1, y1, x2, y2) in enumerate(wires):
+        d += f'<line x1="{x1:.0f}" y1="{y1}" x2="{x2:.0f}" y2="{y2}" stroke="#2c6b45" stroke-width="2"/>'
+        d += (f'<circle r="4" fill="{PHOS}"><animateMotion dur="1.6s" begin="{k * 0.2:.1f}s" repeatCount="indefinite" '
+              f'path="M{x1:.0f},{y1} L{x2:.0f},{y2}"/></circle>')
+    body += d + f'<g class="runbtn">{button(x + 470, y + wh - 64, 130, 42, "RUN >", c, 13)}</g>'
+    style = WIN_POP + """
+.runbtn{animation:press 2.4s steps(1) infinite;}
+@keyframes press{0%,80%{transform:none}84%,92%{transform:translate(4px,4px)}}
+"""
+    write("featured.svg", svg(w, h, desktop(w, h) + window(x, y, ww, wh, fname.upper(), color, body), style))
+
 # ================================================================ STACK
 def stack():
     w = 1280
@@ -632,6 +695,10 @@ def readme():
 
 <a id="work"></a>
 <p align="center">
+  <a href="https://github.com/{USER}/{FEATURED[0]}">{img("featured.svg", f"Featured: {FEATURED[2]}. {FEATURED[4]}")}</a>
+</p>
+
+<p align="center">
 {work}
 </p>
 
@@ -666,6 +733,7 @@ def main():
     hero()
     nav()
     about()
+    featured()
     project_cards()
     stack()
     contact()
