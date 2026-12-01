@@ -53,11 +53,11 @@ PROJECTS = [
      "Turns Prometheus alert storms into real incidents. In a live outage drill: 11 alerts in, 2 incidents out.",
      ["PYTHON", "AIOPS", "LLM"], "alarm"),
     ("Operational-Risk-Insights-AI", "risk_insights.exe", "Risk Insights", "green",
-     "Mines drilling reports for recurring issues, then an LLM scores each one into a ranked risk list, behind strict guardrails.",
+     "Finds recurring risks in drilling reports: 1M reports in 59s on 8 cores, then an LLM ranks them behind strict guardrails.",
      ["PYTHON", "SPACY", "LLM"], "chart"),
     ("LeetcodeBackend", "leetcode_api.exe", "LeetcodeBackend", "yellow",
-     "Problem Service for a LeetCode-style platform: Mongo model with query-shaped indexes, request tracing, structured logs.",
-     ["TS", "NODE", "API"], "code"),
+     "Problem Service built to scale out: keyset pagination, Redis cache + shared rate limits, 3 replicas behind nginx.",
+     ["TS", "REDIS", "SCALE"], "code"),
 ]
 
 STACK = [
@@ -311,7 +311,7 @@ def hero():
     )
 
     # --- boot overlay (resting state: gone)
-    bios = ["PAVAN.OS BIOS v26.12", "", "CPU ........ caffeine-powered @ 3am", "MEMORY ..... 10,000+ pipelines OK",
+    bios = ["PAVAN.OS BIOS v26.12", "", "CPU ........ caffeine-powered @ 3am", "MEMORY ..... 1M reports / 59s OK",
             "loading rag.sys ............ OK", "loading edgeproxy.drv ...... OK", "loading agents.dll ......... OK",
             "mounting /projects ......... OK", "", "starting desktop..."]
     boot_lines = "".join(
@@ -391,7 +391,7 @@ def about():
     note = window(nx, ny, nw, nh, "ABOUT.TXT - NOTEPAD", "pink", body)
 
     px, py, pw, ph = 840, 24, 410, 410
-    kv = [("role", "ai + backend"), ("focus", "rag, agents"), ("langs", "py ts js go"), ("mode", "shipping"),
+    kv = [("role", "ai + backend"), ("focus", "rag, scale"), ("langs", "py ts js go"), ("mode", "shipping"),
           ("uptime", "24/7"), ("status", "open to work")]
     rows = ""
     for i, (k, v) in enumerate(kv):
