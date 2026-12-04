@@ -21,8 +21,8 @@ from xml.sax.saxutils import escape
 # =============================================================== CONFIG
 USER = os.environ.get("PROFILE_USER", "pavanaditya123")
 NAME = "PAVAN ADITYA"
-ROLE = "AI Engineer + Backend Engineer"
-TAGLINE = "I build AI systems that survive production"
+ROLE = "DevOps + SRE + AIOps Engineer"
+TAGLINE = "I build systems to run, not just to ship"
 
 # Contact buttons. Add entries like ("LINKEDIN", "https://linkedin.com/in/you").
 LINKS = [
@@ -33,38 +33,49 @@ LINKS = [
     ("GITHUB", f"https://github.com/{USER}"),
 ]
 
-FEATURED = ("streaming_backend_netflix", "frame_streaming.exe", "FRAME: Streaming Platform", "pink",
-            "Netflix-style backend: 8 microservices behind an API gateway over Kafka, with Redis, "
-            "Postgres, a billing saga, and Prometheus + Grafana. Grew out of a monolith that's still in the repo.",
-            ["NODE.JS", "KAFKA", "REDIS", "POSTGRES"])
+FEATURED = ("aiops-incident-triage", "aiops_triage.exe", "AIOps Incident Triage", "orange",
+            "Turns Prometheus alert storms into ITSM incidents: dedup, root-cause grouping over a CMDB "
+            "service graph, ITIL P1-P4 priority, owner + runbook, auto-close on recovery. "
+            "Outage drill: 11 alerts in, 2 incidents out.",
+            ["PROMETHEUS", "ITSM", "CMDB", "AIOPS"])
+
+# Pipeline drawn on the featured window's screen, top to bottom.
+FEATURED_DIAGRAM = {
+    "top": "alertmanager",
+    "hub": "triage-api",
+    "row1": ["dedup", "cmdb-group", "itil-priority"],
+    "bus": "11 ALERTS -> 2 INCIDENTS",
+    "row2": ["owner", "runbook", "llm-summary", "auto-close"],
+}
 
 PROJECTS = [
     # repo, window file name, title, colour key, description, tags, icon
-    ("healthcare-rag-assistant", "medquad_rag.exe", "Healthcare RAG", "teal",
-     "RAG over NIH MedQuAD: hybrid retrieval, safety routing, cited answers, and evals that run in CI.",
-     ["PYTHON", "RAG", "EVALS"], "cross"),
+    ("streaming_backend_netflix", "frame_infra.exe", "Frame Platform", "pink",
+     "8 microservices shipped with Terraform on AWS (VPC + k3s), Kustomize, HPA autoscaling and 5 on-call runbooks.",
+     ["TERRAFORM", "K8S", "AWS"], "chip"),
     ("edgeproxy", "edgeproxy.exe", "EdgeProxy", "blue",
-     "Production-style Layer-7 load balancer in Go: health checks, retries, consistent hashing, Prometheus metrics.",
-     ["GO", "L7", "METRICS"], "net"),
-    ("Interview_platform", "interviewhub.exe", "InterviewHub", "pink",
-     "Real-time coding interviews: HD video, live code sync, in-browser judge, AI interview reports and mock interviews.",
-     ["JS", "REALTIME", "AI"], "chat"),
-    ("aiops-incident-triage", "triage.exe", "AIOps Triage", "orange",
-     "Turns Prometheus alert storms into real incidents. In a live outage drill: 11 alerts in, 2 incidents out.",
-     ["PYTHON", "AIOPS", "LLM"], "alarm"),
-    ("Operational-Risk-Insights-AI", "risk_insights.exe", "Risk Insights", "green",
-     "Finds recurring risks in drilling reports: 1M reports in 59s on 8 cores, then an LLM ranks them behind strict guardrails.",
-     ["PYTHON", "SPACY", "LLM"], "chart"),
+     "Go L7 load balancer with SLO burn-rate alerts, chaos tests in CI and retry budgets. 3,000 req/s at ~6 ms p99.",
+     ["GO", "SRE", "CHAOS"], "net"),
+    ("healthcare-rag-assistant", "medquad_rag.exe", "Healthcare RAG", "teal",
+     "Health Q&A on Kubernetes: HPA cut slow responses 21s to 2.5s, PII redacted before logs, evals gate every CI run.",
+     ["K8S", "HPA", "HEALTH"], "cross"),
     ("LeetcodeBackend", "leetcode_api.exe", "LeetcodeBackend", "yellow",
-     "Problem Service built to scale out: keyset pagination, Redis cache + shared rate limits, 3 replicas behind nginx.",
-     ["TS", "REDIS", "SCALE"], "code"),
+     "Scale-out API: 3 replicas behind nginx, shared Redis rate limits, Prometheus metrics, one-command Docker Compose.",
+     ["NGINX", "REDIS", "DOCKER"], "code"),
+    ("Operational-Risk-Insights-AI", "risk_insights.exe", "Risk Insights", "green",
+     "Mines operational reports for recurring risks: 1M reports in 59s on 8 cores, then a guarded LLM ranks them.",
+     ["PYTHON", "OPS DATA", "LLM"], "chart"),
+    ("Interview_platform", "interviewhub.exe", "InterviewHub", "orange",
+     "Real-time coding interviews: video, live code sync, in-browser judge and AI reports, tested in CI on every push.",
+     ["JS", "REALTIME", "CI"], "chat"),
 ]
 
 STACK = [
-    ("LANGUAGES", "teal", "python  typescript  javascript  go  sql"),
-    ("BACKEND", "blue", "node  express  mongodb  postgres  redis"),
-    ("AI / ML", "pink", "rag  llm-agents  embeddings  pytorch  sklearn"),
-    ("INFRA", "green", "docker  linux  prometheus  gh-actions  ci-evals"),
+    ("CLOUD + IAC", "green", "aws  terraform  docker  kubernetes  kustomize  linux"),
+    ("CI/CD + OPS", "orange", "github-actions  nginx  bash  git  pytest  runbooks"),
+    ("OBSERVE", "yellow", "prometheus  alertmanager  grafana  slos  itsm  cmdb"),
+    ("LANGUAGES", "teal", "python  go  typescript  sql  bash"),
+    ("AI FOR OPS", "pink", "llm-agents  rag  evals  guardrails  prompt-eng"),
 ]
 
 # =============================================================== DESIGN
@@ -240,7 +251,7 @@ def hero():
         f'<rect class="blink" x="{wx + 60 + (len(TAGLINE) + 5) * 32 * VT_W + 4}" y="{wy + 242}" width="14" height="28" fill="{PHOS}"/>'
     )
     cx = wx + 40
-    for i, cname in enumerate(["RAG", "AGENTS", "GO / TS / PY", "SHIPS TO PROD"]):
+    for i, cname in enumerate(["K8S", "TERRAFORM", "CI/CD", "OBSERVABILITY", "AIOPS"]):
         cw_ = len(cname) * 11 + 28
         welcome += f'<g class="chip" style="animation-delay:{i * .25:.2f}s">' + button(cx, wy + 316, cw_, 40, cname, list(COL.values())[i], 11) + "</g>"
         cx += cw_ + 18
@@ -249,7 +260,7 @@ def hero():
     # --- status log
     sx, sy, sw, sh = 996, 100, 262, 300
     body = f'<rect x="{sx + 14}" y="{sy + 54}" width="{sw - 28}" height="{sh - 70}" fill="{SCREEN}" stroke="{INK}" stroke-width="3"/>'
-    for i, (st, txt) in enumerate([("OK", "rag evals"), ("OK", "edgeproxy"), ("OK", "triage"), ("OK", "interviewhub"), ("..", "next idea")]):
+    for i, (st, txt) in enumerate([("OK", "terraform plan"), ("OK", "k8s rollout"), ("OK", "ci pipeline"), ("OK", "slo burn: low"), ("..", "on-call")]):
         col = PHOS if st == "OK" else COL["yellow"]
         body += (f'<text class="vt line" style="animation-delay:{4.0 + i * .35:.2f}s" x="{sx + 28}" y="{sy + 92 + i * 38}" font-size="24">'
                  f'<tspan fill="{col}">[{st}]</tspan><tspan fill="#d6ffe6"> {txt}</tspan></text>')
@@ -267,9 +278,9 @@ def hero():
     # --- error dialog that keeps popping up
     ex, ey, ew, eh = 590, 455, 390, 128
     err = (icon("warn", ex + 18, ey + 54, 7, COL["yellow"])
-           + f'<text class="vt" x="{ex + 90}" y="{ey + 74}" font-size="26" fill="{INK}">FATAL: too much shipping.</text>'
-           f'<text class="vt" x="{ex + 90}" y="{ey + 96}" font-size="20" fill="#5b5446">error: sleep.exe missing</text>'
-           + button(ex + ew - 124, ey + eh - 30, 106, 22, "SHIP IT", COL["yellow"], 9))
+           + f'<text class="vt" x="{ex + 90}" y="{ey + 74}" font-size="26" fill="{INK}">ALERT: p99 above SLO</text>'
+           f'<text class="vt" x="{ex + 90}" y="{ey + 96}" font-size="20" fill="#5b5446">auto-fixed by runbook.sh</text>'
+           + button(ex + ew - 124, ey + eh - 30, 106, 22, "ACK", COL["yellow"], 9))
     win_err = f'<g class="errpop">{window(ex, ey, ew, eh, "ERROR", "orange", err, shadow=6)}</g>'
 
     # --- sticky note
@@ -278,8 +289,8 @@ def hero():
         f'<rect x="1010" y="420" width="220" height="130" fill="{INK}" transform="translate(6,6)"/>'
         f'<rect x="1010" y="420" width="220" height="130" fill="{COL["yellow"]}" stroke="{INK}" stroke-width="3"/>'
         f'<text class="vt" x="1026" y="456" font-size="24" fill="{INK}">todo:</text>'
-        f'<text class="vt" x="1026" y="484" font-size="24" fill="{INK}">[x] ship it</text>'
-        f'<text class="vt" x="1026" y="512" font-size="24" fill="{INK}">[x] ship it again</text>'
+        f'<text class="vt" x="1026" y="484" font-size="24" fill="{INK}">[x] automate toil</text>'
+        f'<text class="vt" x="1026" y="512" font-size="24" fill="{INK}">[x] add alerts</text>'
         f'<text class="vt" x="1026" y="540" font-size="24" fill="{INK}">[ ] sleep</text></g></g>'
     )
 
@@ -312,8 +323,8 @@ def hero():
 
     # --- boot overlay (resting state: gone)
     bios = ["PAVAN.OS BIOS v26.12", "", "CPU ........ caffeine-powered @ 3am", "MEMORY ..... 1M reports / 59s OK",
-            "loading rag.sys ............ OK", "loading edgeproxy.drv ...... OK", "loading agents.dll ......... OK",
-            "mounting /projects ......... OK", "", "starting desktop..."]
+            "loading terraform.sys ...... OK", "loading k8s.drv ............ OK", "loading prometheus.dll ..... OK",
+            "mounting /infra ............ OK", "", "starting desktop..."]
     boot_lines = "".join(
         f'<text class="vt bl" style="animation-delay:{0.15 + i * 0.22:.2f}s" x="60" y="{80 + i * 36}" font-size="30" fill="{PHOS}">{escape(t)}</text>'
         for i, t in enumerate(bios) if t)
@@ -372,9 +383,9 @@ def nav():
 def about():
     w, h = 1280, 470
     nx, ny, nw, nh = 26, 24, 780, 410
-    lines = ["Hi, I'm Pavan.", "", "I like the unglamorous part of AI:", " * retrieval that is actually right",
-             " * evals that run on every single commit", " * backends that don't fall over at 3am", "",
-             "Learn it. Build it. Ship it for others."]
+    lines = ["Hi, I'm Pavan.", "", "I like the part that starts after git push:", " * pipelines that test and deploy every commit",
+             " * alerts + runbooks that catch it before users", " * automation (and AI) instead of manual toil", "",
+             "Build it. Run it. Automate the rest."]
     menu = "".join(
         f'<text class="vt" x="{nx + 18 + i * 90}" y="{ny + 66}" font-size="24" fill="{INK}"><tspan text-decoration="underline">{m[0]}</tspan>{m[1:]}</text>'
         for i, m in enumerate(["File", "Edit", "View", "Help"]))
@@ -391,8 +402,8 @@ def about():
     note = window(nx, ny, nw, nh, "ABOUT.TXT - NOTEPAD", "pink", body)
 
     px, py, pw, ph = 840, 24, 410, 410
-    kv = [("role", "ai + backend"), ("focus", "rag, scale"), ("langs", "py ts js go"), ("mode", "shipping"),
-          ("uptime", "24/7"), ("status", "open to work")]
+    kv = [("role", "devops + sre"), ("cloud", "aws  k8s  docker"), ("iac", "terraform"), ("observe", "prometheus"),
+          ("ops", "itsm  cmdb  slos"), ("status", "open to work")]
     rows = ""
     for i, (k, v) in enumerate(kv):
         y = py + 96 + i * 50
@@ -457,15 +468,17 @@ def featured():
     def box(bx, by, bw, label, col):
         return (f'<rect x="{bx}" y="{by}" width="{bw}" height="34" fill="{SCREEN}" stroke="{col}" stroke-width="2"/>'
                 f'<text class="vt" x="{bx + bw / 2}" y="{by + 24}" text-anchor="middle" font-size="22" fill="{col}">{label}</text>')
-    d += box(cx - 60, sy + 18, 120, "client", "#d6ffe6")
-    d += box(cx - 90, sy + 82, 180, "api-gateway", PHOS)
-    row1 = ["users", "catalog", "playback"]
+    dg = FEATURED_DIAGRAM
+    tw0 = max(120, len(dg["top"]) * 9 + 24)
+    d += box(cx - tw0 / 2, sy + 18, tw0, dg["top"], "#d6ffe6")
+    d += box(cx - 90, sy + 82, 180, dg["hub"], PHOS)
+    row1 = dg["row1"]
     bw1 = (sw - 60) / 3
     for i, n in enumerate(row1):
         d += box(sx + 15 + i * (bw1 + 15), sy + 150, bw1, n, COL["teal"])
     d += (f'<rect x="{sx + 15}" y="{sy + 218}" width="{sw - 30}" height="34" fill="{c}" stroke="{INK}" stroke-width="2"/>'
-          f'<text class="ps" x="{cx}" y="{sy + 240}" text-anchor="middle" font-size="12" fill="{INK}">KAFKA</text>')
-    row2 = ["history", "billing", "notify", "recs"]
+          f'<text class="ps" x="{cx}" y="{sy + 240}" text-anchor="middle" font-size="12" fill="{INK}">{escape(dg["bus"])}</text>')
+    row2 = dg["row2"]
     bw2 = (sw - 75) / 4
     for i, n in enumerate(row2):
         d += box(sx + 15 + i * (bw2 + 15), sy + 284, bw2, n, COL["yellow"])
@@ -637,12 +650,12 @@ def contact():
     w, h = 1280, 400
     x, y, ww, wh = 26, 24, w - 60, h - 52
     body = ""
-    for i, (k, v) in enumerate([("To:", "pavanadi88@gmail.com"), ("From:", "you"), ("Subject:", "let's build something")]):
+    for i, (k, v) in enumerate([("To:", "pavanadi88@gmail.com"), ("From:", "you"), ("Subject:", "let's keep it running")]):
         fy = y + 60 + i * 50
         body += (f'<text class="vt" x="{x + 30}" y="{fy + 28}" font-size="28" fill="{INK}">{k}</text>'
                  f'<rect x="{x + 150}" y="{fy}" width="{ww - 180}" height="38" fill="#fffdf6" stroke="{INK}" stroke-width="2"/>'
                  f'<text class="vt" x="{x + 164}" y="{fy + 28}" font-size="28" fill="{INK}">{escape(v)}</text>')
-    msg = "Working on RAG, agents, or a backend that needs to scale? I'm always up for interesting problems and good people. Hit a button below."
+    msg = "Running infra, pipelines or an on-call rotation that needs less toil? I like automating ops, wiring the right alerts and keeping systems healthy. Hit a button below."
     lines = wrap(msg, ww - 70, 30)
     for j, ln in enumerate(lines):
         body += f'<text class="vt" x="{x + 30}" y="{y + 250 + j * 32}" font-size="30" fill="{INK}">{escape(ln)}</text>'
@@ -690,7 +703,7 @@ def readme():
 
 <a id="about"></a>
 <p align="center">
-  {img("about.svg", "about.txt: I like the unglamorous part of AI: retrieval that is right, evals on every commit, backends that don't fall over.")}
+  {img("about.svg", "about.txt: I like the part after git push: pipelines that deploy every commit, alerts and runbooks that catch problems first, automation instead of toil.")}
 </p>
 
 <a id="work"></a>
