@@ -39,7 +39,7 @@
 
 <a id="stats"></a>
 <p align="center">
-  <img src="assets/stats.svg?v=6f104d02c5" width="100%" alt="Live GitHub stats" />
+  <img src="assets/stats.svg?v=1fbec159ab" width="100%" alt="Live GitHub stats" />
 </p>
 
 <a id="contact"></a>
