@@ -3,5 +3,5 @@
 .ps{font-family:'PS',monospace;}.vt{font-family:'VT',monospace;}
 .blink{animation:blink 1s steps(1) infinite;}@keyframes blink{50%{opacity:0}}
 </style>
-<rect width="1280" height="230" rx="14" fill="#0b0f0c"/><text class="ps" x="640.0" y="96" text-anchor="middle" font-size="22" fill="#ff8a3d">It's now safe to close this tab.</text><text class="vt" x="640.0" y="146" text-anchor="middle" font-size="30" fill="#39ff88">PAVAN.OS 2026 :: every pixel here is hand-built SVG</text><text class="vt blink" x="640.0" y="190" text-anchor="middle" font-size="26" fill="#d6ffe6">[ click to reboot ]</text>
+<rect width="1280" height="230" rx="14" fill="#0b0f0c"/><text class="ps" x="640.0" y="96" text-anchor="middle" font-size="22" fill="#ff8a3d">It's now safe to close this tab.</text><text class="vt" x="640.0" y="146" text-anchor="middle" font-size="30" fill="#39ff88">PAVAN.OS 2027 :: every pixel here is hand-built SVG</text><text class="vt blink" x="640.0" y="190" text-anchor="middle" font-size="26" fill="#d6ffe6">[ click to reboot ]</text>
 </svg>
